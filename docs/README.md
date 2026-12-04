@@ -6,6 +6,16 @@
 每篇文档标注状态：🟢 活跃 · 🧊 冻结（随 Phase-1 归档，仅为复现维护）。
 各代码区域的归属与冻结状态见[仓库布局契约](ARCHITECTURE.md#仓库布局契约)。
 
+## 研究思想与历史脉络
+
+[RESEARCH_JOURNEY.md](RESEARCH_JOURNEY.md) 串联早期 Go2W 导航、MoRA-inspired 系统抽象、Go2 受控实验、归因消融、跨引擎与鲁棒性研究，以及最终毕设目标；区分历史事实、研究假设和未来愿景。
+
+## 论文与开题答辩入口
+
+- [THESIS_OUTLINE.md](THESIS_OUTLINE.md)：论文章节与研究资产映射。
+- [THESIS_EVIDENCE_REVIEW.md](THESIS_EVIDENCE_REVIEW.md)：结论—证据台账、统计口径、预训练成本、开题材料与实现差异。
+- [RESULTS.md](RESULTS.md)：当前结果汇总；历史进度与 Phase-1 文档保留原时点，不作最新结果依据。
+
 ## 跨阶段（🟢 活跃）
 
 | 文档 | 内容 |
