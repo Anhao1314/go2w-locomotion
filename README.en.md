@@ -1,114 +1,95 @@
-# Hierarchical RL turns an impossible long-horizon quadruped task into a reliable one: a controlled comparison
+<div align="center">
 
-**Design and Simulation Validation of a Quadruped Robot Locomotion Control System Based on Hierarchical Reinforcement Learning** (undergraduate thesis project repository)
+# Hierarchical Reinforcement Learning for Quadruped Locomotion
 
-[中文版](README.md) · [Docs index](docs/README.md) · [Full Phase-1 research report](docs/PHASE1_REPORT.md) · [Experiment protocol](docs/EXPERIMENT_DESIGN.md) · [Daily journal](docs/journal/)
+**Design and Implementation of a Quadruped Robot Locomotion Control System Based on Hierarchical Reinforcement Learning**
 
----
+Undergraduate thesis research · Unitree Go2 · Simulation only
 
-## One-line result
+[中文主页](README.md) · [Research protocol](docs/EXPERIMENT_DESIGN.md) · [Results](docs/RESULTS.md) · [Evidence index](reports/evidence/INDEX.md)
 
-> Under identical task, observation and training budget, the **hierarchical architecture reached 100% success on all 3 training seeds within 100 iterations on a four-stage long-horizon task; the end-to-end single-layer policy succeeded on only 1 of 3 seeds (450 iterations), failing completely on the other two after 1500 iterations**. The hierarchy lifts training success from 1/3 to 3/3 and compresses convergence from "450 iterations at best / never at worst" to a stable 100. On an easy task both succeed, with the hierarchical agent converging 3x faster. Failures are attributable: non-converging single-layer seeds die at the walk-to-turn gait switch.
+</div>
 
-## Key numbers
+> **Status:** thesis proposal stage, with preliminary simulation experiments. This repository is not a published thesis or evidence of real-robot deployment.
 
-### L3 (hard): forward 2 m -> turn 90 deg in place -> forward 2 m -> stop 1 s (3 training seeds per group)
+## Research overview
 
-| Training seed | Single-layer success | Single-layer convergence | Layered success | Layered convergence |
-| --- | --- | --- | --- | --- |
-| 0 | 0% (no convergence in 1500, fell every episode) | — | 100% | 100 iters |
-| 1 | 0% (no convergence in 1500) | — | 100% | 100 iters |
-| 2 | 100% | 450 iters | 100% | 100 iters |
+We investigate whether hierarchical control improves training reliability in multi-stage quadruped locomotion, which components explain the observed improvement, and how well a trained policy transfers between simulators.
 
-> Methodological note: running only seed 2 would conclude "the single layer works, just 4.5x slower"; running only seeds 0/1 would conclude "the single layer cannot work at all". Both would be wrong. Multiple seeds are not a nicety — they are a precondition for a correct conclusion.
+| 5/5 | 1/5 | 20/20 |
+| :---: | :---: | :---: |
+| Successful hierarchical training seeds | Successful single-policy training seeds | Hierarchical MuJoCo evaluation episodes |
 
-### L1 (easy): forward 1.2 m -> stop 0.5 s
+These are results for a specific flat-ground task, not universal success probabilities. The last column counts evaluation episodes for a selected checkpoint, not independent training runs.
 
-| Metric | Single layer | Layered |
-| --- | --- | --- |
-| Success rate | 100% (converged at 150 iters) | 100% (**50 iters**) |
+[Successful sequence replay](media/training/robot_motion_l3_layered.mp4) · [Single-policy failure example](media/training/robot_motion_l3_single_fail.mp4)
 
-**What the ladder means**: on the easy task the hierarchy is merely *faster* (an efficiency win); once the task requires switching locomotion modes, it becomes *possible vs impossible* — and the single-layer failure is precisely localized to the walk-to-turn switch by stage reach rates, a diagnostic only the layered structure provides.
+## Method
 
-**Sample videos**: [layered completing all four stages](media/training/robot_motion_l3_layered.mp4) · [single layer falling at the turn](media/training/robot_motion_l3_single_fail.mp4) · [sample-efficiency curves](media/training/sweep_ab_comparison.png)
-
-Full reports: [L3 comparison](reports/training/l3_ab_comparison.md) · [L1 comparison](reports/training/ab_comparison.md) · [M1 low-level policy](reports/locomotion/m1_evaluation.md)
-
-## System
-
-```text
-Task/stage manager (rule layer: closed-loop velocity commands + stage gating)
-   |  [vx, wz] command
-   v
-S1 command policy (PPO, 2-dim actions) -- layered group --+
-                                                          +-> 12 joints -> Unitree Go2 (Isaac Sim 5.1)
-S0 locomotion policy (PPO, frozen, reused) --------------+
-   ^
-   |  48-dim proprioception (M1-pretrained: vx_rmse 0.057 m/s, three seeds)
+```mermaid
+flowchart TD
+    T["Task goal"] --> R["S2: rule-based stage controller"]
+    R --> H["S1: PPO command policy, 53 → 2"]
+    H --> L["S0: frozen PPO locomotion policy, 48 → 12"]
+    L --> E["Unitree Go2 simulation"]
+    E --> O["Proprioceptive feedback"]
+    O --> R
+    O --> H
+    O --> L
 ```
 
-- **Single-layer group**: the 53-dim observation maps directly to 12-dim joint actions — identical task information to the layered group
-- **Layered group**: S1 learns in 2-dim command space; execution is delegated to a pretrained, frozen S0
+The sequence task is forward 2 m, turn 90 degrees in place, forward 2 m, then stop and hold. The single-policy comparator receives the same task-level observation (53 dimensions) and directly produces 12 joint actions. The hierarchical policy produces two velocity commands executed by a pretrained frozen S0. Both conditions receive rule-generated task information. The comparison therefore changes action abstraction and access to a learned motion prior, not simply the number of neural network layers.
 
-## Engineering for reproducibility
+Training uses online simulation rollouts rather than a fixed labeled dataset: Isaac Lab 2.7.0, Isaac Sim 5.1, RSL-RL PPO, 2,048 parallel environments, a sequence-stage cap of 1,500 iterations, and a fixed early-stop procedure (two consecutive evaluations at or above 95%, every 50 iterations). The separate [trajectory dataset specification](docs/DATASET.md) defines a planned 240-episode export; complete collection and validation have not been confirmed.
 
-| Facility | Description |
+## Results
+
+| Training seed | Single-policy success | Hierarchical success | Single-policy convergence | Hierarchical stop |
+| :---: | :---: | :---: | :---: | :---: |
+| 0 | 0% | 100% | Not within 1,500 | 100 |
+| 1 | 0% | 100% | Not within 1,500 | 100 |
+| 2 | 100% | 100% | 450 | 100 |
+| 3 | 0% | 100% | Not within 1,500 | 100 |
+| 4 | 0% | 100% | Not within 1,500 | 100 |
+
+![Archived training comparison](media/training/sweep_ab_comparison.png)
+
+The seed-level two-sided Fisher exact test is approximately p = 0.048 under an independent-groups interpretation. Under a paired-seed interpretation, exact two-sided McNemar p = 0.125. With only five seeds per group, this is preliminary evidence, not robust universal statistical significance. The hierarchical sequence-stage iteration count excludes S0 pretraining; report incremental and from-scratch costs separately.
+
+### Attribution and transfer
+
+| Condition | Sequence success | Mean steps |
+| --- | :---: | :---: |
+| Trained S1 → S0 | 20/20 | 474 |
+| Oracle rule commands → S0 | 20/20 | 501 |
+| Zero commands → S0 | 0/20 | — |
+
+The rule-only command generator is sufficient to reproduce the observed success rate with the frozen S0. Learned S1 reduces completion steps by approximately 5.4% relative to Oracle in this test. The separate contributions of action abstraction and rule prior are not independently quantified.
+
+![Cross-engine evaluation](media/training/s4_sim2sim_results.png)
+
+In MuJoCo, the selected hierarchical checkpoint completes 20/20 sequence episodes without weight retraining. The four tested geometries (one seen and three unseen) total 80/80 hierarchical episodes. Position tolerance can be tightened from 0.30 m to 0.05 m while retaining 20/20 per setting; mean terminal error at the strictest setting is about 0.036 m. The two engines differ in stage-update frequency and stop-hold duration; this is not an identical-semantics comparison or sim-to-real validation.
+
+### Limitations and negative results
+
+- A 100 N lateral push for 0.5 s yielded 0/20 non-falling episodes.
+- Additional payload degraded stability. Friction experiments show condition-dependent behavior.
+- Light-terrain configuration passed a smoke test; complete training and evaluation are not confirmed. Stairs are not yet tested.
+- Explicit gait-mode selection and joint fine-tuning remain future work.
+- Checkpoints and local training logs are not distributed in the repository.
+- ROS 2 simulation bridge acceptance does not establish hardware deployment.
+
+## Reproduction and documentation
+
+| Resource | Link |
 | --- | --- |
-| Pre-registered protocol | evaluation seeds E={0..19}, metrics and thresholds frozen before training ([EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md)) |
-| Per-run evidence bundle | `run_config.json` (git SHA/dependency versions/command line) + SHA-256 manifest of every file, auto-generated |
-| Training reports | every run auto-produces a Markdown report with first/last/extrema/trends and automated anomaly detection ([example](reports/training/2026-10-24_01-18-00.md)) |
-| Convergence early-stop | deterministic evaluation on 2048 envs every 50 iterations; stops after consecutive passes and records the convergence point |
-| Live dashboard | local web panel: progress, reward curves, GPU, snapshot replay, report and video links |
-| Motion videos | recorded body trajectories rendered as 3-D skeleton animations (success and failure both replayable) |
-| Daily journal | [docs/journal/](docs/journal/): goals, decisions and **failures-with-fixes** per day (a dozen real debugging cases) |
+| Environment and training | [locomotion/README.md](locomotion/README.md) |
+| A/B trainer | [scripts/train_ab.py](scripts/train_ab.py) |
+| Protocol | [docs/EXPERIMENT_DESIGN.md](docs/EXPERIMENT_DESIGN.md) |
+| Results and evidence | [docs/RESULTS.md](docs/RESULTS.md) · [reports/evidence/INDEX.md](reports/evidence/INDEX.md) |
+| Cost and early seed comparison | [reports/training/l3_ab_comparison.md](reports/training/l3_ab_comparison.md) |
+| Thesis navigation and claim review | [docs/THESIS_OUTLINE.md](docs/THESIS_OUTLINE.md) · [docs/THESIS_EVIDENCE_REVIEW.md](docs/THESIS_EVIDENCE_REVIEW.md) |
 
-## Honest boundaries
+The historical [Go2W navigation phase](docs/PHASE1_REPORT.md) and exploratory [VLA](vla/README.md), [MoRA](docs/MORA_RESEARCH.md), and [C++](cpp/README.md) work are separate from the core Go2 locomotion thesis evidence.
 
-- **Simulation only**: no real-robot experiments; conclusions hold for Isaac Sim 5.1
-- **S0 pretraining cost**: the layered S0 took ~1200 s to pretrain; part of the layered advantage comes from action abstraction and S0 reuse (an untrained S1 already scores 75%) rather than S1 learning faster — attributed in the report
-- **Closed-loop commands encode task knowledge**: the rule layer's heading correction embeds part of the task prior — this is a deliberate hierarchical trade-off, discussed in the report
-- **3 training seeds per group** (S0 fixed to the M1 seed-0 policy; the seed varies the upper-level training); more seeds and real-robot validation are listed as future work
-
-## Repository layout
-
-| Path | Content |
-| --- | --- |
-| [`locomotion/`](locomotion/README.md) | Phase-2 code: task environments, A/B trainer, evaluation, action mapping |
-| [`mora/`](docs/MORA_TRAIN.md) | Layered runtime system layer (S2->S1->S0 contracts, memory, progress loop) |
-| [`cpp/`](cpp/README.md) | C++ control stack (FK/IK/MPC numerically validated) + guardrail kinematics core |
-| [`reports/`](reports/training/ab_comparison.md) | Training reports, comparison reports, sweep data (all auto-generated) |
-| [`docs/`](docs/README.md) | Protocol, architecture, roadmap, daily journal, ADR decision records |
-| `scripts/` | Training, evaluation, sweep, report, dashboard and video entry points |
-| `media/training/` | Key videos and curves (process videos archived under `media/archive/`) |
-
-## Phase-1: Go2W wheeled navigation (completed, archived)
-
-This repository previously hosted long-horizon navigation research on the Unitree Go2W
-wheeled quadruped (the first MoRA-Train adapter: curve 20/20, multi-segment 20/20,
-junction 40/40, C++ S0 numerically validated). The full research report is preserved at
-[docs/PHASE1_REPORT.md](docs/PHASE1_REPORT.md); the Phase-2 comparison methodology and
-engineering facilities evolved from that stage.
-
-## Reproducing
-
-```powershell
-$env:PYTHONPATH = "$PWD"; $env:OMNI_KIT_ACCEPT_EULA = "YES"
-
-# Layered group (L3)
-.venv311\Scripts\python.exe scripts\train_ab.py --mode layered `
-    --s0-checkpoint <S0 checkpoint> --num_envs 2048 --max_iterations 1500 --seed 0
-
-# Single-layer group (L3)
-.venv311\Scripts\python.exe scripts\train_ab.py --mode single `
-    --num_envs 2048 --max_iterations 1500 --seed 0
-
-# Frozen-seed evaluation
-.venv311\Scripts\python.exe scripts\eval_policy.py --task Go2Loco-Sequence-v0 `
-    --run-dir <run> [--layered --s0-checkpoint <S0>] --episodes 20
-```
-
-Environment: Python 3.11 + Isaac Lab 2.7.0 + Isaac Sim 5.1.0.0 + RTX 5060 Ti (version pins in [locomotion/README](locomotion/README.md)).
-
-## License and contributions
-
-Original code is [MIT licensed](LICENSE); Go2W assets and third-party materials retain their own licenses ([notices](docs/THIRD_PARTY_NOTICES.md)). Phase-1 contribution credits are preserved in the archived report ([docs/PHASE1_REPORT.en.md](docs/PHASE1_REPORT.en.md)).
+[MIT License](LICENSE) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
