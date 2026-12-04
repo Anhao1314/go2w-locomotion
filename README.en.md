@@ -24,6 +24,16 @@ These are results for a specific flat-ground task, not universal success probabi
 
 [Successful sequence replay](media/training/robot_motion_l3_layered.mp4) · [Single-policy failure example](media/training/robot_motion_l3_single_fail.mp4)
 
+## Research journey and philosophy
+
+The project began as a MoRA-inspired embodied training experiment on Go2W, investigating how task intent, learned decisions and physical control could be separated and reused. Early single-policy navigation failures motivated a hierarchical interface. Successful demonstrations then exposed a harder question: which component actually contributed to the outcome?
+
+The project moved to Go2 joint-level locomotion, froze evaluation rules, compared single and hierarchical policies across training seeds, and used the Oracle ablation to test whether learned high-level decisions were necessary. The subsequent transfer and disturbance experiments investigate where the observed capability stops generalizing.
+
+The guiding principle is not to defend hierarchy at all costs, but to test when decomposition is useful, what needs to be learned, what can be reused, and how failures can be measured. The long-term goal of goal persistence, memory and progress-aware execution remains a research direction, not an achieved capability.
+
+[Full research journey (Chinese)](docs/RESEARCH_JOURNEY.md)
+
 ## Method
 
 ```mermaid
