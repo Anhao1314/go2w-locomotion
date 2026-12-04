@@ -1,259 +1,246 @@
 <div align="center">
 
-# 基于分层强化学习的四足机器人运动控制系统：受控对比、归因与跨引擎验证
+# 基于分层强化学习的四足机器人运动控制系统设计与实现
 
-**毕业设计项目仓库** · 本 README 按论文结构组织——每个结论都可经链接追溯至原始证据
+**Hierarchical Reinforcement Learning for Quadruped Locomotion**
+
+本科毕业设计 · Unitree Go2 · 仿真运动控制 · 受控实验与失败归因
 
 [![CI](https://github.com/Anhao1314/go2w-locomotion/actions/workflows/ci.yml/badge.svg)](https://github.com/Anhao1314/go2w-locomotion/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.11–3.13](https://img.shields.io/badge/python-3.11--3.13-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
+[![Research](https://img.shields.io/badge/Research-Simulation%20only-455a64.svg)](docs/RESULTS.md)
 
-[English](README.en.md) · [文档索引](docs/README.md) · [量化方法论](docs/METHOD.md) · [实验协议](docs/EXPERIMENT_DESIGN.md) · [结果总表](docs/RESULTS.md) · [论文骨架](docs/THESIS_OUTLINE.md)
+[English](README.en.md) · [论文导航](docs/THESIS_OUTLINE.md) · [实验协议](docs/EXPERIMENT_DESIGN.md) · [结果总表](docs/RESULTS.md) · [证据索引](reports/evidence/INDEX.md)
 
 </div>
 
----
+> **研究状态：开题阶段，已有平地原型及前期实验。** 当前成果限于仿真；复杂地形、抗扰动训练及最终论文仍待完善。本文不是已发表或通过答辩的论文。
 
-## 摘要
+## 01 · 研究概览
 
-端到端强化学习策略在四足机器人的单技能运动控制上已高度成熟，但在**长程多阶段任务**上面临两个结构性困难：跨阶段异质奖励使探索难以命中，且黑箱策略失败后无法区分"决策错误"与"执行失败"。尽管分层架构是工程界的普遍应对，**公开文献中缺少同任务、同观测、同预算的受控对照**，分层收益的量化和归因因此缺乏证据。本工作设计并实现了一套分层四足运动控制系统（规则阶段层 S2 → 指令策略层 S1 → 运动策略层 S0），并以受控实验回答三个问题：**分层是否优于端到端、收益归属哪一层、结论能否跨仿真引擎成立**。在预注册协议（冻结评估种子、单一指标实现、反樱桃采摘规则）下，我们在四阶段长程任务上得到：分层在 **5/5 个训练种子**以恰好 100 迭代收敛至 100% 成功率，端到端单层仅 1/5（Fisher 精确检验 p = 0.048）；**三臂归因消融**表明该收益来自动作抽象与规则先验而非高层策略学习——规则层直连底层即可完整复现分层成功率；同样的策略**零改动**迁移至另一物理引擎后，在更严格的任务语义下保持 20/20，且成功判据收紧 6 倍不失效。全部结论附 33 份原始证据、48 个因子的量化体系与一份七项杠杆的系统性证伪记录。
+本课题研究长程多阶段四足运动任务中的分层控制。不同于仅追求机器人能够行走，本研究关注：**分层是否改善训练可靠性？收益来自何处？已训练策略能否迁移至另一物理仿真引擎？**
 
----
+<div align="center">
 
-## 1. 引言
+| 5 / 5 | 1 / 5 | 20 / 20 |
+| :---: | :---: | :---: |
+| 分层组成功训练种子 | 单层组成功训练种子 | 分层策略 MuJoCo 序列评测 |
 
-### 1.1 背景与困难
+</div>
 
-四足机器人的运动控制已进入"GPU 大规模并行仿真 + RL"的时代：策略在数千并行环境中训练数小时即可获得稳定步态，经域随机化迁移至真机。然而当任务从单技能（平地行走）扩展到**长程多阶段序列**（行走 → 转向 → 行走 → 停靠）时，端到端范式暴露两个结构性困难：
+以上为特定平地四阶段任务的结果。前两项为独立训练种子数，第三项为一个分层策略的评估回合数，不能混为独立训练样本。
 
-1. **跨阶段异质奖励**：行走与转向的成功判据、最优行为完全不同，单一奖励信号下探索难以命中完整行为序列；
-2. **失败不可归因**：黑箱策略训练失败时，无法区分问题出在"高层决策"还是"底层执行"——诊断成本极高。
+<table>
+<tr><td align="center" width="50%"><b>分层控制：完整四阶段任务</b></td><td align="center" width="50%"><b>单层对照：失败实例</b></td></tr>
+<tr><td align="center"><a href="media/training/robot_motion_l3_layered.mp4">观看真实仿真回放（MP4）</a></td><td align="center"><a href="media/training/robot_motion_l3_single_fail.mp4">观看对照回放（MP4）</a></td></tr>
+</table>
 
-### 1.2 研究缺口
+## 02 · 摘要与研究问题
 
-分层架构（高层输出语义指令、底层执行）是工程界的普遍应对，也有 Options/Feudal 等理论支撑。但现有分层四足工作**大多只报告自身架构的成功率**，不提供同任务、同观测、同训练预算的端到端单层对照。"分层到底带来什么、代价是什么、收益归属哪一层"因此缺乏量化证据。
+在平地速度跟踪等单技能任务中，强化学习可以直接输出关节动作；当任务扩展为多阶段运动序列时，策略还需协调阶段转换与关节控制。本项目构建 S2 规则任务层、S1 指令策略层与 S0 运动策略层，使用 PPO 训练学习型策略，并设计单层对照、规则直连消融和跨引擎评测。
 
-### 1.3 本文贡献
+前期结果显示，在相同任务级观测和序列训练上限下，分层组的训练成功种子数高于单层组。规则直接驱动冻结底层也能完成同一任务，说明高层学习并非当前场景成功的必要条件。分层策略迁移至 MuJoCo 后保留序列完成能力，但推力扰动实验未通过，地形泛化尚不能下结论。
 
-- **C1（受控对比）**：预注册协议下的分层 vs 端到端 A/B——5 训练种子 × 20 冻结评估种子，成功率维度 Fisher 精确检验 p = 0.048，收敛迭代维度 5/5 恰在 100 迭代收敛 vs 最好 450/其余永不；
-- **C2（三臂归因）**：引入 Oracle 臂（规则指令直连冻结底层）与 Zero 臂，将分层收益**拆解**为动作抽象 + 规则先验 + 高层学习三部分，证明前两者贡献了全部成功率、后者仅贡献 5.4% 的时间效率；
-- **C3（跨引擎 + 精度轴）**：策略权重零改动迁移至另一物理引擎，在更严格的任务语义下 20/20，成功判据收紧 6 倍不失效；
-- **C4（鲁棒性三轴 + 反直觉发现）**：侧推/载荷/摩擦三轴系统性测量，包括"中等降摩擦反而提升跟踪与稳定性"的反直觉结果；
-- **C5（可迁移方法论）**：预注册协议、48 因子量化体系、因子体检器与八步分析流程，全部开源且附原始证据。
+**关键词：** 四足机器人；分层强化学习；PPO；动作抽象；Sim-to-Sim；消融实验
 
----
+| 研究问题 | 验证方法 | 当前证据 |
+| --- | --- | --- |
+| RQ-A：分层是否改善训练可靠性？ | 单层/分层 A/B、多训练种子 | 5/5 vs 1/5 |
+| RQ-B：高层学习是否必要？ | Trained S1 / Oracle / Zero | 规则直连 20/20 |
+| RQ-C：是否具有迁移和泛化能力？ | MuJoCo、几何变体、容差扫描 | 特定策略和任务内得到支持 |
+| RQ-D：复杂环境下是否稳健？ | 推力、载荷、摩擦、地形阶梯 | 部分失败；地形待完善 |
 
-## 2. 相关工作
+上述 RQ-A 至 RQ-D 为首页阅读索引，不替代 [冻结实验协议](docs/EXPERIMENT_DESIGN.md) 的原始 RQ 编号。相关工作及研究动机见 [文献综述](docs/notes/literature-survey.md) 与 [开题底稿](docs/thesis/proposal.md)；文献缺口仍需系统核查，不主张已有工作均缺乏对照。
 
-**大规模并行 RL 运动控制**：Hwangbo 等（Science Robotics）确立"仿真训练 + 学习执行器模型"范式；Rudin 等的大规模并行方法将四足策略训练压缩至 20 分钟级；Walk These Ways 的行为参数化为高层指令接口提供参照。**分层 RL**：Options 框架与 Option-Critic 完成时间抽象动作的理论化；Feudal Networks 确立"经理—工人"形态。**具身记忆与目标条件**（与本文延伸线相关）：MoRA（Agentic-Native，主张把目标持续性、多粒度记忆、进度认知内化进 System 1——本系统即其三层职责的受控实现，见 [MoRA 研究](docs/MORA_RESEARCH.md)）；Long-VLA 的阶段感知输入掩码；GIFT 的目标图像注入；RL-SFT 的强化微调（76.5%→97.1%）。**公开缺口**：以上分层工作均未提供同预算端到端对照——本文 C1/C2 直接针对该缺口。
-
----
-
-## 3. 系统设计
+## 03 · 系统设计
 
 ### 3.1 分层架构
 
-```text
-S2 任务/阶段层（规则：闭环速度指令 + 阶段判定 + 成功判据）
-   │  [vx, wz] 指令
-   ▼
-S1 指令策略（PPO，53 维观测 → 2 维动作）──分层组──┐
-                                                  ├→ 12 维关节 → Unitree Go2（Isaac Sim 5.1）
-S0 运动策略（PPO，48 维观测 → 12 关节，冻结复用）──┘
-   ▲
-本体观测：线/角速度、投影重力、关节位置/速度、上一动作
+```mermaid
+flowchart TD
+    T["四阶段任务目标"] --> R["S2 · 规则阶段层<br/>闭环任务指令与阶段判定"]
+    R --> H["S1 · PPO 指令策略<br/>53 维观测 → 2 维动作"]
+    H --> L["S0 · 冻结 PPO 运动策略<br/>48 维观测 → 12 维关节动作"]
+    L --> E["Unitree Go2 · 物理仿真"]
+    E --> O["本体状态反馈"]
+    O --> R
+    O --> H
+    O --> L
 ```
 
-- **对照系统（单层）**：53 维观测（与分层组完全相同的任务信息）→ 12 维关节，端到端；
-- **关键设计**：规则层生成的阶段指令是**闭环**的（带航向修正与限速），并且**同时进入单层组的观测**——两组唯一差异是动作空间。
+| 模块 | 输入 / 输出 | 职责 |
+| --- | --- | --- |
+| S2 | 任务目标、当前状态 / 阶段指令 | 阶段判定、航向修正与限速；规则实现 |
+| S1 | 53 维观测 / 线速度与偏航角速度 | 学习任务级指令 |
+| S0 | 48 维观测 / 12 维关节动作 | 预训练速度跟踪，序列训练时冻结复用 |
+| 单层 A | 53 维观测 / 12 维关节动作 | 直接学习关节级策略 |
 
-### 3.2 任务设计
+S2 规则指令也进入单层观测，因此对照并非把任务信息仅提供给分层组。不过动作接口、预训练运动先验及执行器结构同时改变，不能将差异解释为纯粹的网络层数效应。当前 S1 输出连续速度，不是显式离散步态分类器。
 
-四阶段长程序列（Go2Loco-Sequence-v0）：**直行 2 m → 原地转 90° → 直行 2 m → 站定保持**。任务刻意保持平地、盲感知（48/53 维纯本体），使归因不受感知策略混杂；每阶段判据独立，失败可定位到阶段。泛化考题含训练未见的 3 m、60°、120° 几何。
+### 3.2 任务与数据
 
-### 3.3 评估协议（预注册）
+```mermaid
+flowchart LR
+    A["直行 2 m"] --> B["原地转向 90°"] --> C["直行 2 m"] --> D["停止并保持"]
+```
 
-- **冻结评估种子** E = {0..19}，先于训练冻结（[协议 v1.0](docs/EXPERIMENT_DESIGN.md)，2026-10-22）；
-- **指标单一实现**（[metrics.py](locomotion/eval/metrics.py)），反樱桃采摘规则，负结果强制留档；
-- **量化体系**：48 个因子（定义/方向/阈值/来源，[FACTORS.md](docs/FACTORS.md)）+ 因子体检器（退化/冗余/组内判别力，防辛普森悖论）+ [八步分析流程](docs/METHOD.md)；
-- **证据链**：每 run 生成 run_config（git SHA/依赖/命令行）+ SHA-256 清单；33 份原始评测 JSON 入库（[证据索引](reports/evidence/INDEX.md)）。
+任务 ID：`Go2Loco-Sequence-v0`。主实验使用平地、本体感知，不提供地形扫描或相机图像，以减少感知变量混杂。
 
----
+PPO 使用在线交互轨迹训练，而不是固定的人工标注数据集。底层观测由机体线速度、角速度、投影重力、速度指令（各 3 维）、关节位置、关节速度、上一动作（各 12 维）组成，共 48 维。
 
-## 4. 实验
+另有独立的轨迹数据集交付计划：[go2-sequence-v1 数据规格](docs/DATASET.md)。规格定义 240 条目标轨迹及逐步状态、动作、奖励、关节力矩、接触力和终止标记。导出器有冒烟记录，但完整采集与校验尚未据公开记录确认，不能宣称数据集已发布。
 
-### 4.1 主实验：分层 vs 端到端（n = 5 训练种子 × 20 冻结评估种子）
+### 3.3 实验设置与训练
 
-| 训练种子 | A 单层 | B 分层 | B 收敛迭代 |
-|---|---|---|---|
-| 0 | **0%**（1500 迭代未收敛，摔于转向）| 100% | 100 |
-| 1 | **0%**（未收敛）| 100% | 100 |
-| 2 | 100%（450 迭代收敛）| 100% | 100 |
-| 3 | **0%**（未收敛，阶段 0 未过）| 100% | 100 |
-| 4 | **0%**（未收敛，阶段 0 未过）| 100% | 100 |
-
-**Fisher 精确检验 p = 0.048 < 0.05**；分层 5/5 种子 100%、全部恰在 100 迭代收敛（365–412 步，方差极小）；单层 1/5 收敛、4 个失败种子呈现**四种不同死法**（种子依赖性本身是发现）。完整报告：[l3_ab_comparison.md](reports/training/l3_ab_comparison.md)。
-
-![样本效率曲线](media/training/sweep_ab_comparison.png)
-
-### 4.2 归因消融：收益归属哪一层？
-
-引入两臂对照（[Oracle 消融](docs/RESULTS.md)）：
-
-| 臂 | 定义 | 序列任务 | 未见几何 |
-|---|---|---|---|
-| **Trained S1** | 训练的高层策略 → 冻结 S0 | 20/20 | 80/80 |
-| **Oracle** | 规则指令直连冻结 S0（跳过 S1） | **20/20**（501 步） | **80/80**（683/478/519 步） |
-| **Zero** | 零指令 → 冻结 S0 | 0/20（对照） | — |
-
-**归因结论**：规则层单独即可完整复现分层成功率——**收益归属 = 动作抽象（S0）+ 规则任务知识（S2），而非高层策略学习**；Trained S1 的贡献仅是 5.4% 的时间效率。这一负结果与 MoRA 的"Agentic-Native 内化"主张相互印证，并直接指出 v2 方向（见第 6 节）。
-
-### 4.3 跨引擎迁移与精度轴
-
-策略**零改动**（ONNX 导出，SHA-256 锚定）迁移至 MuJoCo 3.11：
-
-| 指标 | Isaac（训练引擎） | MuJoCo（迁移后） | 门禁 |
-|---|---|---|---|
-| vx_rmse | 0.0569 ± 0.0011 | **0.0773 ± 0.0285** | ≤ 0.15 ✅ |
-| 序列成功率（分层） | 1.00 | **1.00**（20/20） | ≥ 0.90 ✅ |
-| 序列成功率（单层） | 0.00 | **0.00** | 失败模式一致 |
-
-**语义限定**：Isaac 侧阶段机每步推进两次（stop 保持实际 ≈0.5 s），MuJoCo 移植实现名义 1 s——**迁移版更严格，20/20 在更严条件下取得**（9 项 parity 测试钉住常数与推进条件）。
-
-**精度轴**：成功判据（位置容差 0.30 m，实际终点误差 0.232 m，用掉 77% 预算）收紧至 **0.05 m（6×）**后仍 20/20，终点误差 **3.6 cm**，代价仅 +9% 步数——判据不虚，精度有余量。
-
-![S4 对比](media/training/s4_sim2sim_results.png)
-
-### 4.4 泛化：未见几何与成本模型
-
-分层 80/80（含 3 个未见几何），单层 0/80。几何成本可拟合为线性模型：**固定开销 112 步（24%）+ 181 步/米 + 0.92 步/度**——距离贵、转向便宜。
-
-![泛化几何成本](media/analysis/generalization_cost.png)
-
-### 4.5 鲁棒性三轴
-
-| 轴 | 设置 | 结果 |
-|---|---|---|
-| 侧推（100 N × 0.5 s） | 第 5 秒侧推 | ❌ **0/20**（脚本基线同样 0/20 → 训练分布缺失，非实现缺陷）；全部在推后 1.19 s 内摔倒 |
-| 载荷（+1/2/3 kg） | 基座质量+惯性缩放 | ⚠️ 跟踪几乎不变（+6% @3 kg），摔倒率 **0.05 → 0.25**——载荷吃稳定性不吃精度 |
-| 摩擦阶跃（×0.7/0.5/0.3） | 第 5 秒摩擦骤降 | ✅ 中等降摩擦反而更准（0.062/0.064）、零摔倒；×0.3 才退化——**名义摩擦偏"抓地"的反直觉发现** |
-
-![S2 失效时间窗](media/analysis/s2_failure_window.png)
-
----
-
-## 5. 延伸线：VLA 操作（SmolVLA × LIBERO）
-
-同一架构思想向操作域的初步延伸：LeRobot + SmolVLA-450M 在 LIBERO 演示（1693 段/273K 帧）上微调至 62K 步，**闭环 5 任务 × 20 种子 = 50/100 = 0.50**（95% CI 0.40–0.60）。
-
-- **开环诊断**：动作 MSE 0.0656 vs 基线 0.2117（0.31×），夹爪判断 93%，视觉依赖实证——模型已学会，瓶颈不在感知；
-- **失败解剖**：失败集均成功抓取并抬升物体，卡在搬运/放置段且夹爪反复开合 22–23 次（成功集 1–4 次）——"重抓"失效签名；
-- **测量陷阱实录**：观测契约错误（uint8 HWC 喂给 float CHW 模型，静默失败）、元数据 fps 与控制契约不符、flow matching 采样不可复现——三项均已定位并写入文档；
-- **七项提升杠杆系统性证伪**（单变量配对 + 预注册阈值）：控制频率 ❌、提示工程 ❌、重规划频率 ❌（p=0.57）、夹爪锁存 ❌、技能条件化 ❌（3 变体）、目标图像拼接 ❌（1/40，工作视野减半）、续训 ❌（收敛塌陷 190×）——**共同根因：让评测输入偏离训练分布的廉价注入，在接触操作上代价大于增益**。
-
-![五任务成功率](media/analysis/vla_suite_tasks.png) ![成败轨迹](media/analysis/vla_failure_traces.png)
-
----
-
-## 6. 讨论
-
-**归因的方法论价值**：C2 的 Oracle 消融回答了一个文献里常被回避的问题——"分层的收益到底来自高层学习还是来自接口设计"。本实验的答案（规则先验 + 动作抽象）与 MoRA"数据质量第一、架构第二"的表述及 Long-VLA 的阶段感知分析相互印证。
-
-**种子依赖性作为发现**：单层 4 个失败种子呈现四种不同死法（摔于转向/未过阶段 0/未收敛未摔/全 0 到达率）——若只跑单种子会得出完全不同的错误结论。这正是预注册多种子的价值例证。
-
-**与 MoRA 内化路线的关系**：本系统的 S1 接收拆解好的阶段指令（MoRA 口径明确反对的方案），实验证明其退化为规则读出器。这为 v2 指明方向：把目标、记忆、进度**内化**进 S1（进度头、记忆 token），即"Agentic-Native"的受控验证——详见 [MoRA 研究](docs/MORA_RESEARCH.md)。
-
----
-
-## 7. 局限
-
-- **仿真限定**：无真机；跨引擎结论限于 Isaac Sim 5.1 与 MuJoCo 3.11；
-- **任务范围**：主任务为平地盲感知（归因需要）；地形阶梯 S2b 已实现（冒烟通过，[训练中](docs/RESULTS.md)）；
-- **统计功效**：n = 5 训练种子，Fisher p = 0.048 处于显著边缘；收敛迭代一致性是第二支点；
-- **VLA 覆盖**：LIBERO-Spatial 5/10 任务；单批波动 0.30–0.70 已记录；
-- **C++ 栈**：独立数值验证产物，不在 ROS2 闭环内；
-- **One-exception 拖累**：单层 seed 2 的成功使 Fisher 检验保守——这正是真实世界种子依赖性的体现。
-
----
-
-## 8. 结论与未来工作
-
-本工作给出了一份**可追溯的受控证据**：分层架构在长程四足任务上带来可靠性（5/5 vs 1/5，p = 0.048）与收敛效率（100 迭代 vs 450/永不）的双重优势，且该优势跨物理引擎、跨未见几何成立；同时通过 Oracle 消融诚实定位了收益来源。未来工作按优先级：
-
-1. **地形阶梯**：轻地形（S2b，已实现，训练中）→ 楼梯（S3，感知阶梯）上重跑 A/B 与归因；
-2. **鲁棒性闭环**：推力 DR 重训（当前 0/20 的修复实验）；
-3. **MoRA-inspired 内化**：S1 进度头 + 记忆 token（单卡可行的 v2 首选），验证"内化后 S1 是否产生真实规划能力"；
-4. **VLA 目标条件**：特征级注入（GIFT 正版机制）替代失败的帧拼接。
-
----
-
-## 附录
-
-| 附录 | 内容 |
-|---|---|
-| [结果总表](docs/RESULTS.md) | 全部结论 + 判据 + 证据链接（单一事实源） |
-| [证据索引](reports/evidence/INDEX.md) | 33+ 份原始评测 JSON 的出处与口径 |
-| [因子库](docs/FACTORS.md) | 48 个量化因子的定义、方向、阈值、来源 |
-| [量化方法论](docs/METHOD.md) | 八步流程 + 六个常见错误 + 检查清单 |
-| [实验协议](docs/EXPERIMENT_DESIGN.md) | 预注册协议 + 场景阶梯执行状态表 |
-| [论文骨架](docs/THESIS_OUTLINE.md) | 毕设论文章节 ↔ 仓库资产映射（写作期使用） |
-| [仓库结构](#附录仓库结构) | 目录 → 职责 |
-
-<details open>
-<summary><b>附录：仓库结构</b></summary>
-
-| 目录 | 内容 |
+| 项目 | 配置 |
 | --- | --- |
-| [`locomotion/`](locomotion/README.md) | 任务环境、A/B 训练器、评估、动作映射 |
-| [`locomotion/sim2sim/`](locomotion/sim2sim/README.md) | S4：ONNX 导出链、MuJoCo rollout、冻结种子评测 |
-| [`ros2/go2_bridge/`](ros2/go2_bridge/README.md) | ROS2 桥：50 Hz 闭环节点、独立探针、验收门禁 |
-| [`vla/`](vla/README.md) | VLA 链：数据/微调/评测/诊断工具 |
-| [`analysis/`](analysis/factors.py) | 量化因子库 + 体检器 + 提取器 |
-| [`mora/`](docs/MORA_TRAIN.md) | MoRA-inspired 运行时系统层（adapter API/记忆/进度） |
-| [`cpp/`](cpp/README.md) | C++ 控制栈（FK/IK/MPC 数值验证，独立于闭环） |
-| [`reports/`](reports/training/l3_ab_comparison.md) | 训练/对比报告（自动生成） |
-| [`docs/`](docs/README.md) | 协议、方法论、结果总表、日志、ADR |
+| 机器人 | Unitree Go2（12 个关节） |
+| 训练 | Isaac Lab 2.7.0 / Isaac Sim 5.1 / RSL-RL PPO |
+| 迁移评测 | MuJoCo 3.11 / ONNX |
+| 并行环境 | 2,048 |
+| 序列训练上限 | 每个训练种子 1,500 迭代 |
+| 提前停止 | 每 50 迭代评估一次，连续两次达到 95% 完成率 |
+| 主实验 | 每组 5 个训练种子，每个策略 20 个冻结评估种子 |
+| 硬件记录 | RTX 5060 Ti 16 GB |
 
-</details>
+训练流程：**S0 速度跟踪预训练 → 冻结 S0 → S1 序列任务训练 → 独立回合评测 → 消融与迁移**。联合微调及显式多步态训练属于后续方案，不列为已验证成果。
 
-<details>
-<summary><b>附录：复现</b></summary>
+实现入口：[统一 A/B 训练器](scripts/train_ab.py) · [训练环境](locomotion/README.md) · [指标实现](locomotion/eval/metrics.py)
+
+## 04 · 实验结果
+
+### 4.1 单层与分层的训练对照
+
+| 训练种子 | 单层成功率 | 单层停止/收敛 | 分层成功率 | 分层收敛 |
+| :---: | :---: | :---: | :---: | :---: |
+| 0 | 0% | 1,500 未收敛 | 100% | 100 |
+| 1 | 0% | 1,500 未收敛 | 100% | 100 |
+| 2 | 100% | 450 | 100% | 100 |
+| 3 | 0% | 1,500 未收敛 | 100% | 100 |
+| 4 | 0% | 1,500 未收敛 | 100% | 100 |
+
+<div align="center">
+<img src="media/training/sweep_ab_comparison.png" alt="仓库归档的单层与分层训练对照曲线" width="88%">
+
+<sub>图 1 · 归档训练对照曲线；具体种子覆盖以图内标注为准，五种子汇总见结果总表。</sub>
+</div>
+
+**解释：** 分层组在本实验更稳定地达到停止门槛。100 次是按固定评估间隔得到的停止迭代，不是精确的首次达到成功时间。按训练种子构造 5/5 vs 1/5 的列联表，双侧 Fisher 精确检验约为 p = 0.048（将组视作独立）；样本量很小，且两组使用相同编号种子，若按配对设计分析，双侧精确 McNemar 检验 p = 0.125。统计结论不宜表述为稳健的普遍显著性。
+
+**成本限定：** 分层组序列训练迭代不含 S0 预训练成本（早期报告约 1,200 秒）。应分别报告从零总成本与底层可复用时的增量成本，不能直接宣称从零训练快 4.5 倍。
+
+来源：[五种子结果总表](docs/RESULTS.md) · [早期三种子对照及成本报告](reports/training/l3_ab_comparison.md)
+
+### 4.2 消融：高层学习是否必要？
+
+| 方法 | 序列完成 | 平均完成步数 |
+| --- | :---: | :---: |
+| Trained S1 → S0 | 20/20 | 474 |
+| Oracle：规则指令直接驱动 S0 | 20/20 | 501 |
+| Zero：零指令驱动 S0 | 0/20 | — |
+
+在该任务及冻结 S0 条件下，规则直连足以复现观察到的成功率；高层学习主要体现为比规则直连少约 5.4% 的完成步数。这支持动作抽象与规则先验组合的有效性，但未独立量化两者各自的因果贡献，也不排除高层学习在其他任务中的价值。
+
+原始评测：[Trained S1](reports/evidence/s4-sim2sim-2026-11-13/sequence_layered.json) · [Oracle](reports/evidence/s4-attribution-2026-11-16/sequence_oracle.json) · [Zero](reports/evidence/s4-attribution-2026-11-16/sequence_zero.json)
+
+### 4.3 跨仿真引擎与精度分析
+
+<div align="center">
+<img src="media/training/s4_sim2sim_results.png" alt="Isaac 与 MuJoCo 迁移评测结果" width="85%">
+
+<sub>图 2 · Isaac Sim → MuJoCo 的归档评测对照。</sub>
+</div>
+
+| 指标 | MuJoCo 评测 |
+| --- | --- |
+| 底层速度跟踪 RMSE | 0.0773 ± 0.0285 m/s |
+| 分层序列（seed 0 策略） | 20/20 |
+| 单层序列（选定策略） | 0/20 |
+| 四种任务几何（含三种未见变体） | 分层 80/80；单层 0/80 |
+| 位置容差从 0.30 m 收紧至 0.05 m | 各档 20/20；最严档平均终点误差约 0.036 m |
+
+<div align="center">
+<img src="media/analysis/s4_tolerance_sweep.png" alt="六档位置容差扫描结果" width="85%">
+
+<sub>图 3 · 位置容差扫描；容差变化与任务完成步数共同报告。</sub>
+</div>
+
+迁移过程中策略权重不重新训练，但两侧阶段机推进频率存在已记录差异：Isaac 的停止保持约 0.5 s，MuJoCo 名义为 1 s。不能称为完全等价的任务语义，亦不能将 Sim-to-Sim 结果表述为真机部署验证。单层迁移结果不能代表所有训练种子的单层策略。
+
+来源：[迁移实现与限制](locomotion/sim2sim/README.md) · [结果总表](docs/RESULTS.md) · [原始证据索引](reports/evidence/INDEX.md)
+
+### 4.4 鲁棒性与负结果
+
+| 测试 | 观察 | 当前状态 |
+| --- | --- | --- |
+| 100 N、0.5 s 侧推 | 0/20 无摔倒 | 未过门槛 |
+| +3 kg 载荷 | 摔倒率 5% → 25% | 稳定性退化 |
+| 摩擦下降至 0.7 / 0.5 倍 | 特定测试中零摔倒、跟踪误差下降 | 局部观察 |
+| 轻地形（斜坡、低幅起伏） | 环境实现、冒烟测试通过 | 完整训练/评估待确认 |
+| 台阶课程 | 尚未执行 | 计划 |
+
+不能以平地成功率替代复杂地形通过率。负结果是后续训练与实验设计的依据，不从报告中剔除。
+
+## 05 · 工程实现与研究边界
+
+| 功能 | 目前状态 |
+| --- | --- |
+| 基础行走与速度跟踪 | 已有仿真证据 |
+| 前进、转向、停止组成的序列运动 | 已有仿真证据 |
+| 视频回放与量化图表 | 已有归档 |
+| ROS 2 仿真指令/状态闭环 | 已有独立探针验收 |
+| 显式步态模式切换、复杂地形自适应 | 后续验证 |
+| 真机安全控制与部署 | 未验证 |
+
+[ROS 2 桥接实现](ros2/go2_bridge/README.md) · [评测证据](reports/evidence/ros2-r1-2026-11-13/probe_receipt.json)
+
+## 06 · 复现与证据链
+
+训练与评估使用不同的 Python 环境，详见 [版本约束与安装入口](locomotion/README.md)。仓库中的报告与评测 JSON 可阅读；本地 `logs/` 与模型权重未随仓库分发，因此完整复跑需准备环境及对应 checkpoint。
 
 ```powershell
-$env:PYTHONPATH = "$PWD"; $env:OMNI_KIT_ACCEPT_EULA = "YES"
+# 先核对环境及协议
+python scripts/eval_protocol.py --verify
 
-# 分层组训练（L3；单层组 --mode single）
-.venv311\Scripts\python.exe scripts\train_ab.py --mode layered `
-    --s0-checkpoint logs\rsl_rl\go2_loco_s1_flat\2026-10-23_01-15-02\model_1499.pt `
-    --num_envs 2048 --max_iterations 1500 --seed 0
+# 单层：Isaac Lab 环境
+.venv311\Scripts\python.exe scripts\train_ab.py --mode single --num_envs 2048 --max_iterations 1500 --seed 0
 
-# S4 Sim2Sim 评测（MuJoCo，无需 Isaac）
-.venv312\Scripts\python.exe scripts\eval_s4_sim2sim.py --task sequence --policy layered --label layered_B
-
-# ROS2 真 DDS 验收
-bash ros2/go2_bridge/run_r1_acceptance.sh logs/s4/ros_live/attempt_NNN
-
-# 量化因子表 + 图表重绘
-.venv312\Scripts\python.exe analysis\extract.py
-.venv312\Scripts\python.exe scripts\make_factor_charts.py
+# 分层：替换为自己的有效 S0 checkpoint 路径
+.venv311\Scripts\python.exe scripts\train_ab.py --mode layered --s0-checkpoint PATH_TO_S0.pt --num_envs 2048 --max_iterations 1500 --seed 0
 ```
 
-环境：Python 3.11（Isaac Lab 2.7.0 + Isaac Sim 5.1）与 Python 3.12（MuJoCo 3.11 / LeRobot / ROS2 桥），RTX 5060 Ti 16 GB。版本锁定详见 [locomotion/README](locomotion/README.md)。
+| 研究资产 | 入口 |
+| --- | --- |
+| 实验协议与阈值 | [EXPERIMENT_DESIGN.md](docs/EXPERIMENT_DESIGN.md) |
+| 权威结果汇总 | [RESULTS.md](docs/RESULTS.md) |
+| 原始评测 JSON | [证据索引](reports/evidence/INDEX.md) |
+| 数据集规格 | [DATASET.md](docs/DATASET.md) |
+| 量化指标与分析 | [FACTORS.md](docs/FACTORS.md) · [METHOD.md](docs/METHOD.md) |
+| 论文写作导航 | [THESIS_OUTLINE.md](docs/THESIS_OUTLINE.md) |
+| 论文口径与一致性检查 | [THESIS_EVIDENCE_REVIEW.md](docs/THESIS_EVIDENCE_REVIEW.md) |
 
-</details>
+## 07 · 后续研究
+
+优先完成轻地形训练与多种子评估、推力域随机化重训、完整轨迹数据集采集和验证；补充匹配成本、独立评估与统计分析，再决定是否推进联合微调、显式步态条件化及复杂地形课程。
 
 <details>
-<summary><b>附录：许可</b></summary>
+<summary><b>仓库布局与独立延伸研究</b></summary>
 
-代码与文档见 [LICENSE](LICENSE)。第三方组件许可见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
+| 目录 | 职责 |
+| --- | --- |
+| [locomotion/](locomotion/README.md) | Go2 关节级运动控制（毕设主线） |
+| [locomotion/sim2sim/](locomotion/sim2sim/README.md) | 跨引擎迁移 |
+| [ros2/go2_bridge/](ros2/go2_bridge/README.md) | 仿真 ROS 2 闭环 |
+| [analysis/](analysis/) | 指标与因子分析 |
+| [reports/](reports/) | 训练报告与证据 |
+| [docs/](docs/README.md) | 协议、研究记录、论文素材 |
+| [Phase-1](docs/PHASE1_REPORT.md) | 冻结的 Go2W 轮足导航研究，不等同于当前 Go2 实验 |
+| [VLA](vla/README.md) · [MoRA](docs/MORA_RESEARCH.md) · [C++](cpp/README.md) | 独立探索或数值验证，不作为本课题已完成能力 |
 
 </details>
 
 ---
 
-<details>
-<summary><b>Phase-1 归档：Go2W 轮足导航（MoRA-Train 第一个 adapter）</b></summary>
+**许可：** [MIT](LICENSE) · [第三方许可登记](docs/THIRD_PARTY_NOTICES.md)
 
-本仓库此前完成了 Unitree Go2W 轮式四足的长程导航研究（弯道 20/20、多段 A→B 20/20、岔路 40/40，C++ S0 数值验证），完整研究报告见 [docs/PHASE1_REPORT.md](docs/PHASE1_REPORT.md)。Phase-2 的分层对比方法与工程设施均由该阶段演进而来。
-
-</details>
+研究记录持续维护；所有数字均应结合对应实验条件和证据阅读。
