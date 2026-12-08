@@ -1,6 +1,8 @@
 # 文档索引
 
-[返回首页](../README.md)
+[返回首页](../README.md) · [当前研究状态](CURRENT_STATUS.md) · [协作规范](../AGENTS.md)
+
+> 阅读顺序：先看当前研究状态与论文证据审查；历史计划、进度和 Phase-1 正文不因整理而重写。
 
 本页是 `docs/` 的唯一导航入口，按「系统层 / Phase-1（已冻结）/ Phase-2（进行中）/ 跨阶段」分组。
 每篇文档标注状态：🟢 活跃 · 🧊 冻结（随 Phase-1 归档，仅为复现维护）。
@@ -31,7 +33,7 @@
 | [notes/deepseek-architecture-notes.md](notes/deepseek-architecture-notes.md) | **DeepSeek 2026 架构调研**：Engram 条件记忆（查 vs 算、U 型缩放律）、mHC 流形约束；与 MoRA 分层/"查表层 vs 学习层"的对应关系及可借鉴点 |
 | [PLAN.md](PLAN.md) | **执行计划**：WBS（逐任务产出与验收）、过程记录规范（日志 / ADR / 证据卡）、质量门、止损规则 |
 | [thesis/proposal.md](thesis/proposal.md) | **毕业设计开题报告底稿**：选题背景、四线文献综述、研究内容与技术路线、预期成果、进度安排、16 篇参考文献（交前按学校模板套版） |
-| [PROGRESS.md](PROGRESS.md) | **进度看板（单一入口）**：里程碑状态、本周任务、阻塞项、最近产物 |
+| [PROGRESS.md](PROGRESS.md) | **历史进度快照（2026-10-28）**：里程碑状态、本周任务、阻塞项、最近产物 |
 | [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | **架构 v0.2 提案 + 研究计划**：在 MoRA 的 S1 与 S0 之间引入**C++ 可验证仲裁层**（浮基 FK、CoM/支撑多边形、摩擦锥、RNID；ALLOW/CLAMP/FALLBACK/HALT），研究干预率与性能损失的权衡、失败可预判性、批量实时性 |
 | [PHASE1_REPORT.md](PHASE1_REPORT.md) | 🧊 Phase-1 完整研究报告（Go2W 轮足导航，2026-10-22 归档）：分层 adapter 的首个完整证据链 |
 | [ROADMAP.md](ROADMAP.md) | **Q4 项目目标与四周路线图**：岗位能力模型、P0–P4 优先级、四周时间表、验收标准、风险预案、讲述要点 |
@@ -84,9 +86,13 @@
 | [USAGE.md](USAGE.md) | 使用与复现指南（Phase-1 训练/评估/检查命令） |
 | [WINDOWS_TRAINING.md](WINDOWS_TRAINING.md) | Windows 训练流程（Phase-1 Go2W） |
 
+## 文件导航
+
+[训练脚本](../scripts/README.md) · [证据与报告](../reports/README.md) · [轨迹数据](../data/README.md) · [媒体](../media/README.md) · [模型资产](../models/README.md) · [分析](../analysis/README.md) · [测试](../tests/README.md) · [MoRA](../mora/README.md) · [Phase-1 RL](../rl/README.md)
+
 ## 阅读路径建议
 
-- **了解项目当前在做什么**：[PROGRESS.md](PROGRESS.md) → [PLAN.md](PLAN.md) → [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)
+- **了解项目当前在做什么**：[CURRENT_STATUS.md](CURRENT_STATUS.md) → [THESIS_EVIDENCE_REVIEW.md](THESIS_EVIDENCE_REVIEW.md) → [RESULTS.md](RESULTS.md)
 - **回放工作过程**：[journal/](journal/)（每日日志）→ [decisions/](decisions/)（架构决策）
 - 复现 Phase-1 结果：首页研究报告 → [USAGE.md](USAGE.md) → 对应 `reports/` 目录
 - 参与 Phase-2：[EXPERIMENT_DESIGN.md](EXPERIMENT_DESIGN.md) → [仓库布局契约](ARCHITECTURE.md#仓库布局契约) → [locomotion/README](../locomotion/README.md) → [MORA_TRAIN.md](MORA_TRAIN.md)（若接入 MoRA runtime）

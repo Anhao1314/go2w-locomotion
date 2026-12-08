@@ -1,7 +1,5 @@
 # 中文主文档
 
-本仓库是 **MoRA-Train** 的第一个 task adapter 和实验床：Unitree Go2W 轮式四足的分层导航与 S0 C++ 控制验证。
+当前研究主线为 Go2 关节级分层强化学习；Go2W 轮足导航为冻结的 Phase-1。
 
-**[阅读完整中文文档：MoRA-Train 第一个 adapter —— Go2W 分层导航](README.md)**
-
-英文版见 [README.en.md](README.en.md)；MoRA-Train 的系统定位、Go2W adapter 的边界，以及具体技术实现和实验证据以主文档及其链接的原始记录为准。
+[中文首页](README.md) · [English](README.en.md) · [文档导航](docs/README.md) · [Phase-1 历史报告](docs/PHASE1_REPORT.md)
