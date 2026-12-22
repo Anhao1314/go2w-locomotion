@@ -56,8 +56,9 @@
 
 ## 5. 文档分层与后续修复
 
-- 首页及英文首页为展示入口；[RESULTS](RESULTS.md) 为当前结果汇总；原始 JSON 与历史报告优先用于证据追溯。
-- [PROGRESS](PROGRESS.md) 及三种子 A/B 报告包含历史时点记录，不直接覆盖；[THESIS_OUTLINE](THESIS_OUTLINE.md) 中指向三种子报告的五种子描述需要校正。
+- 首页及英文首页为展示入口；活跃口径入口为 [CURRENT_STATUS](CURRENT_STATUS.md)、[ARCHITECTURE_V3](ARCHITECTURE_V3.md)、[STATISTICAL_AUDIT_2026-12.md](STATISTICAL_AUDIT_2026-12.md)、[RESULTS](RESULTS.md)；原始 JSON 与历史报告优先用于证据追溯。
+- [PROGRESS](PROGRESS.md) 及三种子 A/B 报告包含历史时点记录，不直接覆盖；[THESIS_OUTLINE](THESIS_OUTLINE.md) 已于 2026-12-23 对齐五种子与统计审计口径，历史三种子报告仍只作追溯。
+- 架构主线 V3 + ADR-004 + `vha_core` 已入库；`vhln-core` 与 `legged-eval-rigor` 仍未并入主仓，论文中提及须标注“独立原型/未并入”，不得写成本仓已实现。
 - 冻结实验协议不得为了叙事而追溯修改；补充实验应记录新版本及偏差。
 - 完整文献缺口需有可复核检索范围、纳排标准与逐篇对照；当前仅表述为本研究拟补充的受控证据。
 - 核验五种子原始材料、数据集发布情况、完整链接和图表种子覆盖，再将“前期结果”升级为论文定稿结论。
