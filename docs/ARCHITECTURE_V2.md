@@ -1,5 +1,7 @@
 # 架构 v0.2：可验证仲裁层（Verifiable Arbitration Layer, VAL）
 
+> 📜 **历史/参考设计**：本文是 L1 可验证仲裁层（VAL）的原始详细设计（2026-10-23）。主线现为 [ARCHITECTURE_V3](ARCHITECTURE_V3.md) + [ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md)；本文保留作为 L1 设计参考，其中未实现交付物不作为“已交付”。当前状态见 [CURRENT_STATUS](CURRENT_STATUS.md)。
+
 [返回首页](../README.md) · [文档索引](README.md) · [MoRA 系统层](MORA_TRAIN.md) · [实验协议](EXPERIMENT_DESIGN.md)
 
 > **状态**：架构提案 + 研究计划（2026-10-23）。取代以纯运动控制性能为导向的 [MVP.md](MVP.md)。

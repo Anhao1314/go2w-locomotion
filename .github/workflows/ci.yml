@@ -26,6 +26,10 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Unit and regression tests
         run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: vha_core reference tests (L1 arbiter)
+        run: python -m unittest discover -s vha_core/tests -t .
+      - name: Paired statistics selftest
+        run: python scripts/go2w_paired_stats.py --selftest
       - name: Type check
         # locomotion/isaac imports Isaac Lab (only present in the repo's
         # .venv311), so CI type-checks the pure-Python parts of the package

@@ -12,7 +12,7 @@
 
 `本科毕业设计` · `仅限仿真` · `非已发表论文 / 无真机部署` · `预印本筹备中` · `MIT License`
 
-[简体中文](README.md) · [English](README.en.md) · [当前状态](docs/CURRENT_STATUS.md) · [文档导航](docs/README.md) · [架构提案 VAL](docs/ARCHITECTURE_V2.md) · [实验协议](docs/EXPERIMENT_DESIGN.md) · [结果与证据](docs/RESULTS.md) · [论文大纲](docs/THESIS_OUTLINE.md)
+[简体中文](README.md) · [English](README.en.md) · [当前状态](docs/CURRENT_STATUS.md) · [文档导航](docs/README.md) · [架构 V3](docs/ARCHITECTURE_V3.md) · [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md) · [统计审计](docs/STATISTICAL_AUDIT_2026-12.md) · [实验协议](docs/EXPERIMENT_DESIGN.md) · [结果与证据](docs/RESULTS.md) · [论文大纲](docs/THESIS_OUTLINE.md)
 
 </div>
 
@@ -22,10 +22,10 @@
 
 - **一个架构主张**：分层具身系统的可靠性不应只来自“把策略训练得更稳”，还应来自**层间显式的契约与可验证闸门**——学习型组件（规则 / PPO / 未来的 LLM·VLA）只在契约内**提案**，校验与仲裁层负责**裁决、修复、降级与留痕**，下层解决不了的失败按协议**向上升级**。
 - **一个诚实的归因负结果**：在当前固定序列任务上，**规则直连冻结 S0 的 Oracle 与训练型 S1 同为 20/20**，训练型 S1 仅少约 **5.4%** 的完成步数（474 vs 501，差值恒定为 27 步）。这提示在该任务类上**接口与结构设计的贡献并不小于高层学习**，不能把收益简单归因于“网络层数更多”。
-- **一次对自身评测的统计审计**：20 个冻结评估回合在当前确定性协议下近似同一局部轨迹的刚体变换重放（**行为层有效样本量 n_eff ≈ 1**）；独立组 Fisher 双侧 $p≈0.0476$，而按配对种子的精确 McNemar $p=0.125$。**评估回合数不等于独立训练种子数**，引用本仓数字时须同时阅读[统计口径与证据审查](docs/THESIS_EVIDENCE_REVIEW.md)。
+- **一次对自身评测的统计审计**：20 个冻结评估回合在当前确定性协议下近似同一局部轨迹的刚体变换重放（**行为层有效样本量 n_eff ≈ 1**）；独立组 Fisher 双侧 $p≈0.0476$，而按配对种子的精确 McNemar $p=0.125$。**评估回合数不等于独立训练种子数**，引用本仓数字时须同时阅读[统计审计](docs/STATISTICAL_AUDIT_2026-12.md)与[证据审查](docs/THESIS_EVIDENCE_REVIEW.md)。
 - **一条可复现的 Sim-to-Sim 与证据链**：Isaac Lab 训练的策略经 ONNX **零策略改动**迁移到 MuJoCo 3.11；关键结论均落 `reports/evidence/` 原始 JSON，实验协议于 2026-10-22 冻结（[EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md)），并通过 ROS 2 DDS 仿真闭环探针。
 
-> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；底层动作仲裁层 **VAL 处于早期原型**（模型导出 + C++ 运动学骨架）；高层任务/语言校验门与评测审计器目前是**独立培育的参考原型，尚未并入本仓、尚未发布**。详见下文「系统架构」「路线图与当前状态」两节，以及 [ARCHITECTURE_V2](docs/ARCHITECTURE_V2.md) 与 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
+> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；架构主线已收敛为 [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md)，L1 动作仲裁门有仓内 [`vha_core`](vha_core/README.md) Python 参考实现（23 单测通过，未接闭环），统计复核脚本 [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 已入库并进 CI；高层任务门 `vhln-core` 与 `legged-eval-rigor` 仍是**独立培育原型，尚未并入本仓**。详见 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
 
 ---
 
@@ -35,7 +35,7 @@
 
 > **如何让一个分层具身系统在每一个抽象层之间都“可校验、可干预、可恢复、可归因”？**
 
-`docs/ARCHITECTURE_V2.md`（2026-10-23 架构提案）把这一主张概括为：v0.1 的层间只有**数据契约**（`Goal` / `Action`），缺少**约束契约**——S1 的任何动作都直接进入 S0，安全性依赖训练分布与事后停机；v0.2 起在层间引入**不学习、可单元测试、可逐条说明触发条件**的验证/仲裁层。本 README 呈现的是该思想向**高层任务侧**与**证据/恢复平面**的统一扩展。
+`docs/ARCHITECTURE_V2.md`（2026-10-23 架构提案）把这一主张概括为：v0.1 的层间只有**数据契约**（`Goal` / `Action`），缺少**约束契约**——S1 的任何动作都直接进入 S0，安全性依赖训练分布与事后停机；v0.2 起在层间引入**不学习、可单元测试、可逐条说明触发条件**的验证/仲裁层。`docs/ARCHITECTURE_V3.md`（2026-12-23 宪章，ADR-004 接受）把这一思想统一为**契约门控的可验证分层具身架构（工作名 VHA）**：同一元模式覆盖 L4 意图 → L3 任务接地门 → L2 行为技能 → L1 动作仲裁门 → L0 运动底座，并把 Recovery 与 Evidence 作为一等平面；`ARCHITECTURE_V2` 保留为 L1 VAL 的详细设计参考。
 
 **统一元模式**：每一层都是同一闭环的实例，区别只在契约内容、时间尺度与裁决动作——
 
@@ -123,12 +123,12 @@ S2 负责阶段判定及闭环指令，S1 输出线速度与偏航角速度，S0
 
 | 层 / 平面 | 契约或数据结构 | 裁决 / 输出词汇 | 状态（2026-12-23 对照远程 `main`） | 入口 |
 | --- | --- | --- | --- | --- |
-| **L3 任务接地门** | Mission IR：航点 `(x,y,yaw)`、技能枚举、顺序/停靠约束、能力包络、单位与出处 | `accept` / `repaired` / `reject` + 违规码、修复码与接地轨迹 | **独立参考原型**（零依赖 Python：IR + 校验/物化 + 规则/本地 Ollama 规划器 + 单元测试），在独立交付线培育，**尚未并入本仓、尚未发布**；成熟后版本化回链 | 设计见[创新战略与 VHLN 路线](docs/README.md)（外部独立包链接待发布后补） |
+| **L3 任务接地门** | Mission IR：航点 `(x,y,yaw)`、技能枚举、顺序/停靠约束、能力包络、单位与出处 | `accept` / `repaired` / `reject` + 违规码、修复码与接地轨迹 | **独立参考原型**（零依赖 Python：IR + 校验/物化 + 规则/本地 Ollama 规划器 + 单元测试），在独立交付线培育，**尚未并入本仓、尚未发布**；成熟后版本化回链 | 设计见 [ARCHITECTURE_V3 §4](docs/ARCHITECTURE_V3.md)（外部独立包链接待发布后补） |
 | **L2 行为 / 技能层** | `Goal` / 阶段状态 / 速度指令；阶段容差与终止条件 | 阶段推进、闭环 `vx/wz`、阶段超时与终止 | **已实现**：S2 阶段机、S1 指令策略、`mora/` runtime（planner/policy/progress/memory） | [`locomotion/`](locomotion/README.md) · [`mora/`](mora/README.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) |
-| **L1 动作仲裁门（VAL）** | `ActionProposal(action, source, step)` → `ArbitrationDecision(verdict, action, triggers, margins)` | `ALLOW` / `CLAMP` / `FALLBACK` / `HALT`，附触发规则与余量 | **早期原型**：`locomotion/guardrail/go2_model.json`（+ `.sha256`）已导出 Go2 模型参数；`cpp/guardrail/src/{model,kinematics}.cpp` 与 `tests/test_kinematics.cpp` 提供模型加载与运动学骨架。CoM/支撑多边形、摩擦锥、RNID、裁决状态机、pybind 批量绑定与 A/B/C 实验**尚未完成** | [ARCHITECTURE_V2](docs/ARCHITECTURE_V2.md) · [`cpp/guardrail/`](cpp/README.md) |
+| **L1 动作仲裁门（VAL）** | `ActionProposal(action, source, step)` → `ArbitrationDecision(verdict, action, triggers, margins)` | `ALLOW` / `CLAMP` / `FALLBACK` / `HALT`，附触发规则与余量 | **Python 参考已入库**：[`vha_core`](vha_core/README.md)（纯标准库，23 单测）实现摔倒/姿态 → CoM/支撑多边形 → 摩擦锥 → 力矩 → 关节夹紧与四态裁决；另有 `locomotion/guardrail/go2_model.json` 与 `cpp/guardrail/` 运动学骨架。**RNID、C++ 状态机/pybind、MuJoCo/Isaac 闭环 A/B/C 尚未完成** | [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) · [ARCHITECTURE_V2](docs/ARCHITECTURE_V2.md) · [`vha_core/`](vha_core/README.md) |
 | **L0 运动控制 / 本体** | 12 维关节动作、PD 增益、ONNX 策略 | 关节力矩 / 位置目标；仿真状态反馈 | **已实现**：S0 冻结策略、MuJoCo/ONNX sim2sim、Phase-1 C++/MPC 数值工件（独立验证，不在 ROS 2 闭环内） | [`locomotion/sim2sim/`](locomotion/sim2sim/README.md) · [`cpp/`](cpp/README.md) |
-| **恢复平面 Recovery** | 恢复事件、阶段状态、稳定性与任务进度信号 | 继续 / 裁剪 / 重规划 / 阶段回退 / 安全姿态 / 停机求助 | **规划中**：VAL 已定义 `FALLBACK/HALT` 与“事后停机→事前仲裁”演进线；跨层升级与阶段感知恢复待实验 | [ARCHITECTURE_V2 §11](docs/ARCHITECTURE_V2.md) |
-| **证据 / 评测平面 Evidence** | 证据 JSON 束（run_config、checkpoint 标识、SHA-256、逐集结果）、冻结评估集 | 实验单位审计、伪重复诊断、配对 CI、敏感性分析 | **部分已实现**：`reports/evidence/` 原始 JSON、证据束约定与预注册协议；**评测审计器为独立原型**（伪重复/实验单位自动诊断，尚未发布） | [RESULTS](docs/RESULTS.md) · [EXPERIMENT_DATA](docs/EXPERIMENT_DATA.md) · [证据索引](reports/evidence/INDEX.md) |
+| **恢复平面 Recovery** | 恢复事件、阶段状态、稳定性与任务进度信号 | 继续 / 裁剪 / 重规划 / 阶段回退 / 安全姿态 / 停机求助 | **设计中**：`CLAMP/FALLBACK/HALT` 与 `REPAIRED/REJECT` 的向上升级表已定义（V3 §6）；状态机与实验未实现 | [ARCHITECTURE_V3 §6](docs/ARCHITECTURE_V3.md) · [ARCHITECTURE_V2 §11](docs/ARCHITECTURE_V2.md) |
+| **证据 / 评测平面 Evidence** | 证据 JSON 束（run_config、checkpoint 标识、SHA-256、逐集结果）、冻结评估集、统一 Trace | 实验单位审计、伪重复诊断、配对 CI、敏感性分析 | **部分已实现**：`reports/evidence/` 原始 JSON；[STATISTICAL_AUDIT](docs/STATISTICAL_AUDIT_2026-12.md) 三层实验单位；[`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py)（Fisher/McNemar/CP/Wilson/Newcombe，`--selftest`）；`vha_core` Trace JSONL；`legged-eval-rigor` 为独立原型未并入 | [RESULTS](docs/RESULTS.md) · [STATISTICAL_AUDIT](docs/STATISTICAL_AUDIT_2026-12.md) · [EXPERIMENT_DATA](docs/EXPERIMENT_DATA.md) · [证据索引](reports/evidence/INDEX.md) |
 
 ### 架构演进线
 
@@ -136,7 +136,7 @@ S2 负责阶段判定及闭环指令，S1 输出线速度与偏航角速度，S0
 M2.1 事后物理停机（已验证：速度 0.451 → 0.056 m/s）
         │  把安全机制从“失败后停机”前移
         ▼
-VAL 事前动作仲裁（早期原型 → 完整物理检查与 A/B/C 实验，见 ARCHITECTURE_V2）
+VAL 事前动作仲裁（Python 参考 `vha_core` 已入库 → C++ 状态机/pybind 与闭环 A/B/C 实验待做，见 ARCHITECTURE_V3 / V2）
         │  把同一“提案—裁决—留痕”思想上移到任务/语言层，并补齐恢复与证据平面
         ▼
 跨层契约门控 + 恢复 + 证据的统一分层架构（本项目正在收敛的形态）
@@ -153,7 +153,7 @@ VAL 事前动作仲裁（早期原型 → 完整物理检查与 A/B/C 实验，�
 
 | 研究问题 | 方法 | 当前结论 |
 | --- | --- | --- |
-| 分层是否改善训练可靠性？ | 单层 vs 分层 PPO，多训练种子、冻结评估 | 分层 **5/5**、单层 **1/5** 训练种子成功（原始五种子索引仍待补齐） |
+| 分层是否改善训练可靠性？ | 单层 vs 分层 PPO，5 训练种子、冻结评估 | 分层 **5/5**、单层 **1/5** 训练种子成功；独立组 Fisher p≈0.0476（n=5 边缘、敏感到单种子；单层 2/5 时 p=0.167）；五种子索引模板已入库，原始 `evaluation.json` 待补 |
 | 收益来自哪里？ | 训练型 S1 / 规则直连 Oracle / 零指令三臂归因 | Oracle 与 S1 观察成功率相同（均 20/20），S1 步数少约 5.4%；Zero 0/20 |
 | 能力能否跨引擎迁移？ | Isaac Lab → MuJoCo、几何与容差扫描 | 选定 checkpoint 零策略改动通过；两侧停止保持语义不完全等价 |
 | 能力何时失效？ | 推力、载荷、摩擦、几何泛化与失败归因 | 100 N×0.5 s 侧推 **0/20 无摔倒**；载荷增加恶化稳定性；复杂地形与真机未完成 |
@@ -172,7 +172,7 @@ VAL 事前动作仲裁（早期原型 → 完整物理检查与 A/B/C 实验，�
 
 | 实验 | 仓库记录 | 证据 |
 | --- | --- | --- |
-| L3 训练对照 | 分层 5/5，单层 1/5 训练种子成功 | [汇总](docs/RESULTS.md) |
+| L3 训练对照 | 分层 5/5，单层 1/5 训练种子成功（Fisher p≈0.0476；n=5 敏感） | [汇总](docs/RESULTS.md) · [统计审计](docs/STATISTICAL_AUDIT_2026-12.md) |
 | MuJoCo 序列迁移 | 选定分层 20/20；选定单层 0/20 | [分层](reports/evidence/s4-sim2sim-2026-11-13/sequence_layered.json) · [单层](reports/evidence/s4-sim2sim-2026-11-13/sequence_single.json) |
 | Oracle 消融 | 训练型 474 步，规则直连 501 步；均 20/20；Zero 0/20 | [Oracle](reports/evidence/s4-attribution-2026-11-16/sequence_oracle.json) · [Zero](reports/evidence/s4-attribution-2026-11-16/sequence_zero.json) |
 | 几何泛化 | 分层 80/80，单层 0/80（4 种几何，含 3 种未见） | [评测](reports/evidence/m2-campaign-2026-11-14/generalization_and_s2.json) |
@@ -218,14 +218,14 @@ VAL 事前动作仲裁（早期原型 → 完整物理检查与 A/B/C 实验，�
 **3. 泛化数字的跨后端口径冲突**
 
 - 上表“几何泛化 80/80 vs 0/80”来自特定 campaign 文件 `reports/evidence/m2-campaign-2026-11-14/generalization_and_s2.json`（Isaac 侧、特定 checkpoint 与几何集合）。
-- 2026-12 复核另发现：MuJoCo 选定 seed0 的泛化汇总记录为 0/80，而 Isaac 侧 `generalization.json` 的**单层合计**为 40/80；二者后端、checkpoint、几何集合与统计层级不同，**不能互相替代或直接比较**。统一冻结评估集、对齐 Isaac/MuJoCo 阶段推进频率与停止保持语义后，将在**不覆盖旧证据**的前提下重测（见 [CURRENT_STATUS](docs/CURRENT_STATUS.md) 优先事项 1–2）。
+- 2026-12 复核另发现：MuJoCo 选定 seed0 的泛化汇总记录为 0/80，而 Isaac 侧 `generalization.json` 的**单层合计**为 40/80；二者后端、checkpoint、几何集合与统计层级不同，**不能互相替代或直接比较**。统一冻结评估集、对齐 Isaac/MuJoCo 阶段推进频率与停止保持语义后，将在**不覆盖旧证据**的前提下重测（见 [CURRENT_STATUS](docs/CURRENT_STATUS.md) Windows 侧 P0 4–5）。
 
 **4. 数据、环境与范围边界（仓库自述 + 复核）**
 
 - 五种子的原始训练/评估索引、run_config 与成本仍待补齐；240 条轨迹是**计划采集规模**，完整数据集的采集、字段验收与公开发布尚未确认（[DATASET](docs/DATASET.md)）。
 - 公开仓库包含评测证据 JSON、模型资产与特定 ROS 2 ONNX 夹具，**不代表完整训练 checkpoint 或 `logs/` 已公开**；CI 不运行完整 Isaac 训练。
 - Isaac 停止保持约 0.5 s、MuJoCo 名义 1 s，两侧任务语义并非完全等价；载荷增加会恶化稳定性；**复杂地形、视觉感知与真机部署均未完成**。
-- 完整台账见 [THESIS_EVIDENCE_REVIEW](docs/THESIS_EVIDENCE_REVIEW.md)、[RESULTS](docs/RESULTS.md) 与 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。2026-12 统计复核的修订稿在合入 `docs/` 前，以上述口径说明为准。
+- 完整台账见 [STATISTICAL_AUDIT](docs/STATISTICAL_AUDIT_2026-12.md)、[THESIS_EVIDENCE_REVIEW](docs/THESIS_EVIDENCE_REVIEW.md)、[RESULTS](docs/RESULTS.md) 与 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
 
 </details>
 
@@ -239,6 +239,8 @@ VAL 事前动作仲裁（早期原型 → 完整物理检查与 A/B/C 实验，�
 python -m pip install -r requirements-dev.txt   # -r requirements.txt + pyright
 python scripts/eval_protocol.py --verify        # 校验冻结协议与证据完整性
 python -m unittest discover -s tests -p 'test_*.py'
+python -m unittest discover -s vha_core/tests -t .   # L1 vha_core 参考实现（23 单测，无第三方依赖）
+python scripts/go2w_paired_stats.py --selftest     # 统计原语自检（Fisher/McNemar/CP 等）
 ```
 
 - **Sim-to-Sim / ONNX 推理**：见 [`locomotion/sim2sim/README.md`](locomotion/sim2sim/README.md)；ROS 2 DDS 桥见 [`ros2/go2_bridge/README.md`](ros2/go2_bridge/README.md)。
@@ -255,7 +257,8 @@ python -m unittest discover -s tests -p 'test_*.py'
 | [`rl/`](rl/README.md) | 冻结的 Phase-1 Go2W 强化学习栈 |
 | [`ros2/`](ros2/go2_bridge/README.md) | 仿真 DDS 双向桥（50 Hz，独立探针验收） |
 | [`vla/`](vla/README.md) | **独立**视觉-语言-动作探索（SO-101/SmolVLA/LIBERO，含负结果），**不属于 Go2 毕设成果** |
-| [`scripts/`](scripts/README.md) · [`analysis/`](analysis/README.md) · [`tools/`](tools/) | 训练、评估、取证、指标分析与辅助工具 |
+| [`vha_core/`](vha_core/README.md) | **架构主线 L1 参考实现**：契约门控仲裁门 `ALLOW/CLAMP/FALLBACK/HALT`、Trace JSONL 与 23 个纯标准库单测（未接闭环） |
+| [`scripts/`](scripts/README.md) · [`analysis/`](analysis/README.md) · [`tools/`](tools/) | 训练、评估、取证、指标分析与辅助工具；含 [`go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 统计复核 |
 | [`tests/`](tests/README.md) · [`typings/`](typings/) | 工程测试与 Python 类型存根；`.githooks/` 为仓库钩子 |
 | [`data/`](data/README.md) · [`reports/`](reports/README.md) · [`media/`](media/README.md) · [`models/`](models/README.md) | 轨迹数据、报告与原始证据、媒体、模型资产 |
 | [`docs/`](docs/README.md) | 研究、协议、论文、架构决策（`decisions/`）、日志（`journal/`）、笔记（`notes/`）与开题底稿（`thesis/`） |
@@ -269,9 +272,9 @@ python -m unittest discover -s tests -p 'test_*.py'
 
 | 主题 | 文档 |
 | --- | --- |
-| 现在在做什么 | [当前研究状态 CURRENT_STATUS](docs/CURRENT_STATUS.md) · [研究历程 RESEARCH_JOURNEY](docs/RESEARCH_JOURNEY.md) · [项目全流程 PROJECT_FLOW](docs/PROJECT_FLOW.md) |
-| 论文与证据 | [论文大纲 THESIS_OUTLINE](docs/THESIS_OUTLINE.md) · [结论-证据台账 THESIS_EVIDENCE_REVIEW](docs/THESIS_EVIDENCE_REVIEW.md) · [结果单一事实源 RESULTS](docs/RESULTS.md) · [开题报告底稿](docs/thesis/proposal.md) |
-| 架构与系统 | [**可验证仲裁层 ARCHITECTURE_V2（VAL 提案）**](docs/ARCHITECTURE_V2.md) · [分层架构与仓库契约 ARCHITECTURE](docs/ARCHITECTURE.md) · [MoRA 训练层](docs/MORA_TRAIN.md) · [MoRA 架构研究](docs/MORA_RESEARCH.md) · [研究主线 RESEARCH](docs/RESEARCH.md) · [C++/ROS2 架构](docs/CPP_ROS2_ARCHITECTURE.md) · [Sim-to-Sim 说明](locomotion/sim2sim/README.md) · [ROS 2 桥](ros2/go2_bridge/README.md) |
+| 现在在做什么 | [当前研究状态 CURRENT_STATUS](docs/CURRENT_STATUS.md) · [研究纲领 RESEARCH](docs/RESEARCH.md) · [研究历程 RESEARCH_JOURNEY](docs/RESEARCH_JOURNEY.md) · [项目全流程 PROJECT_FLOW](docs/PROJECT_FLOW.md)（历史） |
+| 论文与证据 | [论文大纲 THESIS_OUTLINE](docs/THESIS_OUTLINE.md) · [结论-证据台账 THESIS_EVIDENCE_REVIEW](docs/THESIS_EVIDENCE_REVIEW.md) · [结果单一事实源 RESULTS](docs/RESULTS.md) · [统计审计 STATISTICAL_AUDIT](docs/STATISTICAL_AUDIT_2026-12.md) · [开题报告底稿](docs/thesis/proposal.md) |
+| 架构与系统 | [**架构 V3 宪章（工作名 VHA）**](docs/ARCHITECTURE_V3.md) · [决策 ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md) · [L1 详细设计 ARCHITECTURE_V2（历史/参考）](docs/ARCHITECTURE_V2.md) · [L1 参考实现 vha_core](vha_core/README.md) · [分层架构与仓库契约 ARCHITECTURE](docs/ARCHITECTURE.md) · [MoRA 训练层](docs/MORA_TRAIN.md) · [MoRA 架构研究](docs/MORA_RESEARCH.md) · [C++/ROS2 架构](docs/CPP_ROS2_ARCHITECTURE.md) · [Sim-to-Sim 说明](locomotion/sim2sim/README.md) · [ROS 2 桥](ros2/go2_bridge/README.md) |
 | 实验与方法 | [冻结实验协议 EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md) · [八步量化方法论 METHOD](docs/METHOD.md) · [49 因子库 FACTORS](docs/FACTORS.md) · [证据束约定 EXPERIMENT_DATA](docs/EXPERIMENT_DATA.md) · [数据集规格 DATASET](docs/DATASET.md) · [路线图 ROADMAP](docs/ROADMAP.md) |
 | 工程与复现 | [使用指南 USAGE](docs/USAGE.md) · [Windows 训练](docs/WINDOWS_TRAINING.md) · [Windows 原生环境](docs/WINDOWS_NATIVE.md) · [本地-远程同步机制 LIVE_SYNC](docs/LIVE_SYNC.md) · [协作规范 AGENTS](AGENTS.md) · [第三方许可](docs/THIRD_PARTY_NOTICES.md) |
 | Phase-1 冻结归档 | [Phase-1 报告](docs/PHASE1_REPORT.md) · [Phase-1 实验总览](docs/EXPERIMENTS.md) · [P0 验证报告](docs/VALIDATION.md) · [完整性升级记录](docs/INTEGRITY_UPGRADE.md) · [历史 MVP（已被 V2 取代）](docs/MVP.md) |
@@ -280,7 +283,7 @@ python -m unittest discover -s tests -p 'test_*.py'
 
 ## 🗺️ 路线图与当前状态
 
-状态对齐 [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)（2026-12-09 整理快照）与远程 `main` 实际目录；完整 Isaac 训练与批量仲裁实验需要 GPU 环境及完整 checkpoint/`logs`，相关证据补齐后会更新本表与 `docs/RESULTS.md`。
+状态对齐 [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)（2026-12-23 快照，基于远程 `main` 实际目录）；完整 Isaac 训练与批量仲裁实验需要 GPU 环境及完整 checkpoint/`logs`，相关证据补齐后会更新本表与 `docs/RESULTS.md`。
 
 | 方向 | 状态 | 下一步 |
 | --- | --- | --- |
@@ -289,9 +292,9 @@ python -m unittest discover -s tests -p 'test_*.py'
 | Isaac → MuJoCo Sim-to-Sim | ✅ 选定 checkpoint 零改动通过 | 对齐阶段推进频率与停止保持语义，新协议下重测且不覆盖旧证据 |
 | ROS 2 DDS 闭环 | ✅ 仿真探针通过（真机未验证） | 作为外部 Planner/VLA 的软件执行总线与演示通道 |
 | 鲁棒性 / 扰动恢复 | ⚠️ 100 N 侧推 0/20、载荷退化 | 受控扰动协议、阶段感知恢复基线与配对 CI（保留失败样本） |
-| **L1 动作仲裁 VAL** | 🚧 早期原型：模型 JSON+SHA、C++ 运动学骨架与单测 | CoM/支撑多边形 → 摩擦锥 → 裁决状态机与 Python 契约 → pybind 批量绑定 → A/B/C×场景实验与实时基准（按 ARCHITECTURE_V2 分期，RNID 为加分项） |
-| **L3 任务/语言校验门** | 🧪 独立参考原型（未并入、未发布） | 与 VAL 统一跨层契约与裁决词汇；IR 驱动多段任务；成熟后独立开源并由主仓版本化回链 |
-| **评测效度审计** | 🧪 独立参考原型（未发布） | 伪重复/实验单位自动诊断器、CI 与英文文档；将 2026-12 统计修订合入 `docs/` |
+| **L1 动作仲裁 VAL** | 🧩 Python 参考已入库（`vha_core`，23 单测，未接闭环）；另有模型 JSON+SHA 与 C++ 运动学骨架 | MuJoCo/Isaac 闭环适配器 → C++ 状态机与 pybind → RNID/真实支撑多边形 → A/B/C×场景实验与实时基准 |
+| **L3 任务/语言校验门** | 🧪 独立参考原型（本地 `vhln-core`，未并入、未发布） | 与 VAL 统一跨层契约与裁决词汇（V3 元模式）；IR 驱动多段任务；成熟后并入主仓/版本化回链 |
+| **评测效度审计** | ✅ 统计审计与 `scripts/go2w_paired_stats.py` 已入库并进 CI；`legged-eval-rigor` 诊断器仍为独立原型 | 统一 Trace/证据 schema；将三层实验单位检查接入 CI 与论文附表 |
 | 轨迹数据集 | 📝 规格 v1 + 导出器冒烟 | 240 条正式采集、字段与 manifest 验收、发布范围确认 |
 | 视觉地形 / 真机 / 复杂操作 | ⏳ 未开始 | 不在当前毕设承诺范围；`vla/` 仅为独立探索 |
 
@@ -325,6 +328,6 @@ python -m unittest discover -s tests -p 'test_*.py'
 
 **Learn · Act · Verify**
 
-[文档](docs/README.md) · [结果](docs/RESULTS.md) · [架构 VAL](docs/ARCHITECTURE_V2.md) · [证据索引](reports/evidence/INDEX.md) · [MIT](LICENSE)
+[文档](docs/README.md) · [结果](docs/RESULTS.md) · [架构 V3](docs/ARCHITECTURE_V3.md) · [统计审计](docs/STATISTICAL_AUDIT_2026-12.md) · [证据索引](reports/evidence/INDEX.md) · [MIT](LICENSE)
 
 </div>

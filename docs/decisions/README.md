@@ -6,9 +6,10 @@
 
 | ADR | 标题 | 状态 | 日期 |
 | --- | --- | --- | --- |
-| [001](ADR-001-arbitration-layer.md) | 主线改为可验证仲裁层的架构验证 | 接受 | 2026-10-23 |
+| [001](ADR-001-arbitration-layer.md) | 主线改为可验证仲裁层的架构验证 | 已被 ADR-004 取代 | 2026-10-23 |
 | [002](ADR-002-cpp-guardrail-module.md) | C++ 仲裁核心独立成模块，不复用 Go2W 栈 | 接受 | 2026-10-23 |
 | [003](ADR-003-shared-policy-weights.md) | A/B/C 实验共用同一策略权重 | 接受 | 2026-10-23 |
+| [004](ADR-004-contract-gated-verifiable-hierarchy.md) | **以「契约门控的可验证分层具身架构」为唯一研究主线（取代 ADR-001）** | **接受（当前主线）** | 2026-12-23 |
 
 ## 模板
 

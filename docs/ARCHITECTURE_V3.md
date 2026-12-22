@@ -1,6 +1,6 @@
 # 架构 V3：契约门控的可验证分层具身架构
 
-> 版本：v3.0-draft（2026-12-23）　·　状态：**设计宪章，待合并**
+> 版本：v3.0（2026-12-23）　·　状态：**已接受（ADR-004），已入库 `main`**
 > 工作名：**VHA**（Verifiable Hierarchical Architecture）。最终命名由仓库 owner 拍板；更名只做全局替换。
 > 取代关系：本文取代 `docs/ARCHITECTURE_V2.md` 的"单一仲裁层主线"定位；V2 中 VAL 的设计细节保留为 **L1 动作仲裁门**的详细参考（见 [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)）。
 > 配套：[ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md)、[STATISTICAL_AUDIT_2026-12.md](STATISTICAL_AUDIT_2026-12.md)、[RESULTS.md](RESULTS.md)、[CURRENT_STATUS.md](CURRENT_STATUS.md)。
@@ -95,7 +95,7 @@ flowchart TD
 | **L4** 意图/规划 | 把指令变成 Mission Proposal | 确定性规则 Planner（中文） + 本地 ollama 适配器（LLM 只提案） | 🟡 原型在本地 `vhln-core` v0.1.0（33 测试），**尚未并入主仓**；本仓 `mora/` 为跨阶段 runtime 资产 |
 | **L3** 任务接地门 | 校验 schema / 单位 / 能力包络 / 阶段顺序 / 接地几何，输出 `accept / repaired / reject` | `vhln_core.Validator/Grounder` | 🟡 本地原型已跑通（含真实 ollama 首跑 ACCEPT）；**未并入主仓** |
 | **L2** 行为技能层 | 把任务切成阶段并输出 `(vx, wz)` | `S2` 规则阶段机（53→2）+ `S1` PPO（冻结 S0 上训练） | ✅ 已实现并有 5 训练种子 + Oracle 归因证据（见 RESULTS） |
-| **L1** 动作仲裁门 VAL | 对动作 Proposal 做关节限位/姿态/CoM 支撑/摩擦/力矩检查，输出四态裁决 | `ARCHITECTURE_V2` 设计：C++17 guardrail + pybind；本包新增 `vha_core.Arbiter` Python 参考 | 🟡/🧩 V2 仅有 `go2_model.json` + `cpp/guardrail/src/{model,kinematics}.cpp` + `test_kinematics.cpp`；**无 arbitration 状态机 / C++ bindings / `eval_guardrail.py`**；Python 参考见本翻新包 `vha_core/`（已过单测） |
+| **L1** 动作仲裁门 VAL | 对动作 Proposal 做关节限位/姿态/CoM 支撑/摩擦/力矩检查，输出四态裁决 | `ARCHITECTURE_V2` 设计：C++17 guardrail + pybind；本仓提供 `vha_core.Arbiter` Python 参考 | 🟡/🧩 V2 仅有 `go2_model.json` + `cpp/guardrail/src/{model,kinematics}.cpp` + `test_kinematics.cpp`；**无 arbitration 状态机 / C++ bindings / `eval_guardrail.py`**；Python 参考见 `vha_core/`（23 单测通过） |
 | **L0** 运动底座 | 输出 12 维关节动作，跨引擎迁移 | `S0` 冻结 PPO（48→12）+ ONNX + PD | ✅ 已实现并验证（S4 sim2sim、载荷/摩擦/推力轴） |
 | **Recovery 平面** | 裁决失败后的恢复与升级 | 状态机：continue → clamp → phase-rollback → replan → fallback → halt-and-ask | 🧩 设计已定义，**未实现、无实验** |
 | **Evidence 平面** | 记录 Trace 与统计有效性 | 统一 Trace schema + `STATISTICAL_AUDIT` + 旧 `legged-eval-rigor`（本地） | 🟡 统计审计已完成（12-22/12-23）；Trace schema 见 §7；`legged-eval-rigor` v0.1.0 在本地，未并入 |
@@ -128,7 +128,7 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 | `Verdict` | `verdict`, `triggers[]`, `margins{}`, `action_out` | 所有拒绝/夹紧必须给出机器可读的 reason code 与余量 |
 | `Evidence` | 见 §7 | 每次裁决/执行可回溯到证据 JSON |
 
-### 5.3 L1 `vha_core.Arbiter` 参考语义（本包实现）
+### 5.3 L1 `vha_core.Arbiter` 参考语义（本仓实现）
 
 - 输入：`ActionProposal(action[12])`、`RobotState`（关节位置、姿态、可选 CoM/支撑多边形/接触力/估计力矩/摔倒标志）、`SafetyLimits`。
 - 依序检查（**取最严重者**）：
@@ -237,13 +237,13 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 
 ### 阶段 A：Mac（当前可做）
 
-- [x] 架构 V3 宪章 + ADR-004（本文、本包）；
+- [x] 架构 V3 宪章 + ADR-004（本文，已入库）；
 - [x] `STATISTICAL_AUDIT_2026-12.md` + `RESULTS.md` / `CURRENT_STATUS.md` 重写；
-- [x] `vha_core` L1 参考实现 + 单测（本包 `vha_core/`，`python3 -m unittest` 通过）；
+- [x] `vha_core` L1 参考实现 + 单测（本仓 `vha_core/`，`python3 -m unittest` 通过）；
 - [ ] 把本地 `vhln-core` 合入主仓（作为 L3/L4 包）并与 L1 共享 trace schema；
-- [ ] 把 `go2w_paired_stats.py` 入库 `scripts/`，接入证据校验；
-- [ ] 重写 `README.en.md`、`docs/README.md`、`THESIS_OUTLINE.md`、`THESIS_EVIDENCE_REVIEW.md`；
-- [ ] 历史文档加时间点横幅（RESEARCH/ROADMAP/PLAN/PROGRESS/PROJECT_FLOW/ADR-001）。
+- [x] 把 `go2w_paired_stats.py` 入库 `scripts/`，接入 CI selftest；
+- [x] 重写 `README.en.md`、`docs/README.md`、`THESIS_OUTLINE.md`、`THESIS_EVIDENCE_REVIEW.md`（2026-12-23）；
+- [x] 历史文档加时间点横幅（ROADMAP / PLAN / PROGRESS / PROJECT_FLOW / ADR-001 / ARCHITECTURE_V2）。
 
 ### 阶段 B：Windows / RTX（依赖解锁）
 
@@ -259,11 +259,11 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 
 - [x] 仓库有单一架构主线文档（本文 + ADR-004）；
 - [x] 统计口径有单一事实源（STATISTICAL_AUDIT + 重写 RESULTS）；
-- [x] L1 VAL 有可运行、可单测的 Python 参考实现（本包）；
+- [x] L1 VAL 有可运行、可单测的 Python 参考实现（本仓 `vha_core/`）；
 - [ ] L3 Mission Gate 合入主仓并与 L1 共享 trace；
 - [ ] H1/H2 仿真实验完成并入库原始证据；
 - [ ] 论文定题与文献核查完成；
-- [ ] README.en / docs 索引 / 论文大纲全量对齐（第二批）。
+- [x] README.en / docs 索引 / 论文大纲全量对齐（2026-12-23 第二批）。
 
 ---
 

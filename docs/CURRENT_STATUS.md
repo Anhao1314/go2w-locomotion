@@ -1,6 +1,6 @@
 # Current research status
 
-> **2026-12-23 快照** · 基于远程 `main`（HEAD `81a582f`，README 重设计）与本地翻新包 Batch 1。
+> **2026-12-23 快照** · 基于远程 `main`（翻新 Batch 1 已入库：架构 V3 / ADR-004 / 重写版 RESULTS / 统计审计 / `vha_core` / `go2w_paired_stats.py`）。
 > 本页只描述**当前主线与待验证事项**，不替代冻结协议和原始证据；旧快照（2026-12-09，基于 `73ac9920`）见 git 历史。
 
 ## 主线一句话
@@ -11,7 +11,7 @@
 
 | 研究区域 | 状态与入口 |
 | --- | --- |
-| **架构主线** | V3 宪章 + ADR-004 已起草（本地翻新包，待合入）。L4/L3 原型在本地 `vhln-core`；L1 参考实现为翻新包 `vha_core`（单测通过）；L2/L0 已有实验证据。 |
+| **架构主线** | V3 宪章 + ADR-004 已入库（`docs/ARCHITECTURE_V3.md`、`docs/decisions/ADR-004-*`）。L4/L3 原型在本地 `vhln-core`（待合入）；L1 参考实现为本仓 `vha_core`（23 单测通过）；L2/L0 已有实验证据。 |
 | **结果总表** | 已重写：[RESULTS.md](RESULTS.md)（2026-12-23 版，含统计口径与局限）。 |
 | **统计口径** | 已建立单一事实源：[STATISTICAL_AUDIT_2026-12.md](STATISTICAL_AUDIT_2026-12.md)。核心：分层 vs 单层 Fisher p=0.0476（n=5，边缘、对单种子敏感）；sequence 评估 n_eff≈1；泛化口径 MuJoCo 0/80 与 Isaac 40/80 并列。 |
 | **Go2 平地序列** | 前期实验：5/5 vs 1/5 训练种子汇总；五种子逐 run 原始证据索引仍待补（Windows `logs/`）。 |
@@ -22,15 +22,15 @@
 | **数据集** | 规格、导出器冒烟；240 条正式采集/验收未确认。 |
 | **Go2W Phase-1** | 冻结历史实验，不作为当前主线。 |
 | **VLA（独立线）** | SmolVLA/LIBERO 探索，含负结果与测量波动（权威 50/100=0.50）；**不作为 Go2 毕设成果**。 |
-| **证据面工具** | `go2w_paired_stats.py`（纯标准库，`--selftest` 通过）待入库 `scripts/`；`legged-eval-rigor` v0.1.0 在本地未合并。 |
+| **证据面工具** | `go2w_paired_stats.py` 已入库 `scripts/`（纯标准库，`--selftest` 通过）；`vha_core` Trace JSONL 已入库；`legged-eval-rigor` v0.1.0 在本地未合并。 |
 
 ## 当前优先事项（按 P0→P2）
 
 ### P0（Mac 可做，本周）
 
-1. 合入架构 V3 + ADR-004 + 重写版 RESULTS / CURRENT_STATUS / STATISTICAL_AUDIT。
-2. 合入 `vha_core` L1 参考实现与单测；把 `go2w_paired_stats.py` 放入 `scripts/` 并接入证据校验。
-3. 合入本地 `vhln-core`（L3/L4 原型）并与 L1 共享 Trace schema。
+1. ✅ 已完成：架构 V3 + ADR-004 + 重写版 RESULTS / CURRENT_STATUS / STATISTICAL_AUDIT 入库。
+2. ✅ 已完成：`vha_core` L1 参考实现 + 23 单测入库；`go2w_paired_stats.py` 入 `scripts/` 并接入 CI（selftest）。
+3. ⏳ 待办：合入本地 `vhln-core`（L3/L4 原型）并与 L1 共享 Trace schema。
 
 ### P0（Windows 机，解锁后）
 

@@ -1,5 +1,7 @@
 # 项目目标与路线图（2026 Q4）
 
+> 📜 **历史文档**：本文反映当时（2026-10）的研究计划/进度，已被 [ARCHITECTURE_V3](ARCHITECTURE_V3.md) + [ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md) 取代；当前状态见 [CURRENT_STATUS](CURRENT_STATUS.md)，数字以 [RESULTS](RESULTS.md) 与 [STATISTICAL_AUDIT](STATISTICAL_AUDIT_2026-12.md) 为准。正文保留原文，仅用于追溯。
+
 [返回首页](../README.md) · [文档索引](README.md) · [架构 v0.2](ARCHITECTURE_V2.md) · [实验协议](EXPERIMENT_DESIGN.md)
 
 > **方向更新（2026-10-23）**：研究主线调整为**多层架构 vs 端到端单层的受控对比**，详见 [RESEARCH.md](RESEARCH.md)。仲裁层（[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)）降为层间约束子研究。本页的优先级与时间表以 RESEARCH.md §9 为准，§2 已同步更新。

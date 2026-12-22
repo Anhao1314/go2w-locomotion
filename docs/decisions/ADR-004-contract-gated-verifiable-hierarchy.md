@@ -1,6 +1,6 @@
 # ADR-004：以「契约门控的可验证分层具身架构」为唯一研究主线（取代 ADR-001）
 
-- 状态：**已起草，待合入**
+- 状态：**已接受（2026-12-23 入库 `main`）**
 - 日期：2026-12-23
 - 关联：`docs/ARCHITECTURE_V3.md`、`docs/STATISTICAL_AUDIT_2026-12.md`、`docs/RESULTS.md`、`docs/decisions/ADR-001-*`
 
@@ -39,8 +39,9 @@
 
 ## 后续动作
 
-- [ ] 合并 `ARCHITECTURE_V3.md` 与本文；
-- [ ] 重写 `docs/README.md`、`README.en.md`、`THESIS_OUTLINE.md`；
-- [ ] 给历史文档加时间点横幅；
-- [ ] 将 `vhln-core`、`vha_core`、`go2w_paired_stats.py` 按包结构入库并跑 CI；
-- [ ] 完成 `ARCHITECTURE_V2.md` §9 成功判据前，不再引用其未实现交付物为"已交付"。
+- [x] 合并 `ARCHITECTURE_V3.md` 与本文（2026-12-23）；
+- [x] 重写 `docs/README.md`、`README.en.md`、`THESIS_OUTLINE.md`（2026-12-23 同步）；
+- [x] 给历史文档加时间点横幅（ROADMAP / PLAN / PROGRESS / PROJECT_FLOW / ADR-001 / ARCHITECTURE_V2）；
+- [x] 将 `vha_core`、`go2w_paired_stats.py` 入库并接入 CI；
+- [ ] 将 `vhln-core` 合入主仓（L3/L4 原型）；
+- [x] 完成 `ARCHITECTURE_V2.md` §9 成功判据前，不引用其未实现交付物为"已交付"（各文档已标注未闭环）。

@@ -1,5 +1,7 @@
 # 项目流程与研究内容
 
+> 📜 **历史文档**：本文反映当时（2026-10）的研究计划/进度，已被 [ARCHITECTURE_V3](ARCHITECTURE_V3.md) + [ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md) 取代；当前状态见 [CURRENT_STATUS](CURRENT_STATUS.md)，数字以 [RESULTS](RESULTS.md) 与 [STATISTICAL_AUDIT](STATISTICAL_AUDIT_2026-12.md) 为准。正文保留原文，仅用于追溯。
+
 [返回首页](../README.md) · [文档索引](README.md) · [研究问题](RESEARCH.md) · [执行计划](PLAN.md) · [进度看板](PROGRESS.md)
 
 ## 1. 我们要研究什么

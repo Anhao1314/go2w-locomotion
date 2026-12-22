@@ -83,7 +83,7 @@
 | 19 | 技能条件化微调（approach/transport/retreat） | task 0 ×20 配对 | 训练无害（裸跑 0.40 ≈ 基线 0.45）；推理条件化全有害（0.15/0.20/0.10） | ❌ 决定性负结果 |
 | 20 | 目标图像条件化（GIFT-lite 末帧拼接，5K 步） | task 0/1 配对（40 集） | 拼接 1/40；裸跑 0.40 ≈ 基线 → 训练中性、拼接有害（视野减半 + 条件分布偏移） | ❌ 决定性负结果 |
 
-开环检查含义：策略能复现演示动作、依赖视觉、夹爪时机正确 → "模型没学会"已排除；剩余怀疑转向评测链路（后已修复观测契约：uint8 HWC → float CHW CHW 等，同 checkpoint 从 0/3 变为非零）。**关于 0.50**：flow matching 动作逐种子不保证跨运行一致，单批数字不可外推，表中以 20 集合并 100 集为准。证据：[`libero_suite_5tasks.json`](../reports/evidence/vla-2026-11-15/libero_suite_5tasks.json)、[`openloop_060k.json`](../reports/evidence/vla-2026-11-15/openloop_060k.json)、[`libero_seeded_a.json`](../reports/evidence/vla-2026-11-15/libero_seeded_a.json)、[`libero_seeded_b.json`](../reports/evidence/vla-2026-11-15/libero_seeded_b.json)、[`libero_ab_fps10_n10.json`](../reports/evidence/vla-2026-11-15/libero_ab_fps10_n10.json)。
+开环检查含义：策略能复现演示动作、依赖视觉、夹爪时机正确 → "模型没学会"已排除；剩余怀疑转向评测链路（后已修复观测契约：uint8 HWC → float CHW 等，同 checkpoint 从 0/3 变为非零）。**关于 0.50**：flow matching 动作逐种子不保证跨运行一致，单批数字不可外推，表中以 20 集合并 100 集为准。证据：[`libero_suite_5tasks.json`](../reports/evidence/vla-2026-11-15/libero_suite_5tasks.json)、[`openloop_060k.json`](../reports/evidence/vla-2026-11-15/openloop_060k.json)、[`libero_seeded_a.json`](../reports/evidence/vla-2026-11-15/libero_seeded_a.json)、[`libero_seeded_b.json`](../reports/evidence/vla-2026-11-15/libero_seeded_b.json)、[`libero_ab_fps10_n10.json`](../reports/evidence/vla-2026-11-15/libero_ab_fps10_n10.json)。
 
 ---
 
@@ -98,7 +98,7 @@
 | **S2 扰动门禁未过** | 100 N×0.5 s 0/20；训练未启用推力 DR；C0 基线同推力 0/20 | Isaac 加推力 DR 重训（2×2 消融，每格 ≥5 种子） |
 | **载荷/摩擦** | +3 kg 摔倒率 0.25、误差 +6%；0.3× 摩擦方差增至 0.104 | 作为鲁棒性轴继续跟踪；不将原因假说当定论 |
 | **S2b 地形线** | 仅 smoke 通过，训练/评估无后续证据 | 补训练与独立评估，或明确标记冻结 |
-| **L1 VAL / Recovery 未闭环** | `ARCHITECTURE_V2` 交付物大多未实现；本翻新包只提供 `vha_core` Python 参考（单测通过） | Windows 侧接 MuJoCo / C++ 实现；Recovery 状态机实现 |
+| **L1 VAL / Recovery 未闭环** | `ARCHITECTURE_V2` 交付物大多未实现；本仓提供 `vha_core` Python 参考（23 单测通过，未接闭环） | Windows 侧接 MuJoCo / C++ 实现；Recovery 状态机实现 |
 | **数据集** | 240 条正式采集/验收未确认 | 完整轨迹采集、字段与 manifest 验收 |
 | **VLA 覆盖面与波动** | 仅 libero_spatial 5 任务；单批/逐种子波动；廉价杠杆已被证伪 | VLA 独立线；毕设不纳入 |
 | **ROS 2 真机** | 仅仿真 DDS 探针 | 无真机前不宣称真机验证 |

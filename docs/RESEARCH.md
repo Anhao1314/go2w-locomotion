@@ -55,7 +55,7 @@
 | C3 训练种子层分层优于单层 | 5/5 vs 1/5 + 预注册检验 + CI + 敏感性 | 边缘（n=5，贴线） | 不写"统计显著"无保留；不把 20/20 当 n=20 |
 | C4 跨层契约门控与升级恢复降低不安全行为 | H1/H2 实验（尚未做） | ❌ 未做 | 在实验前不声称有效 |
 | C5 正确实验单位会改变结论 | 12-22 统计复核（E5/E7） | ✅ | 不声称"发现新的统计定理" |
-| C6 评测与治理工具可独立复用 | vhln-core / vha_core / go2w_paired_stats / legged-eval-rigor 测试 | 部分（待合入主仓/CI） | 不把工具当最终主线 |
+| C6 评测与治理工具可独立复用 | vhln-core / vha_core / go2w_paired_stats / legged-eval-rigor 测试 | 部分（vha_core、go2w_paired_stats 已入库并进 CI；vhln-core、legged-eval-rigor 独立原型） | 不把工具当最终主线 |
 
 ## 6. 新颖性边界
 

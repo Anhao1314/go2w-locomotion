@@ -1,6 +1,8 @@
 # ADR-001：主线改为可验证仲裁层的架构验证
 
-- **状态**：接受
+> 📜 **已被取代**：ADR-001 的“可验证仲裁层架构验证”主线已被 [ADR-004](ADR-004-contract-gated-verifiable-hierarchy.md) 取代；当前架构见 [ARCHITECTURE_V3](../ARCHITECTURE_V3.md)，状态见 [CURRENT_STATUS](../CURRENT_STATUS.md)。正文保留原文，仅用于追溯。
+
+- **状态**：已被 [ADR-004](ADR-004-contract-gated-verifiable-hierarchy.md) 取代（原状态：接受，2026-10-23）
 - **日期**：2026-10-23
 - **相关**：[架构 v0.2](../ARCHITECTURE_V2.md)、[路线图](../ROADMAP.md)、[历史 MVP](../MVP.md)
 

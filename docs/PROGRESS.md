@@ -1,5 +1,7 @@
 # 进度看板
 
+> 📜 **历史文档**：本文反映当时（2026-10）的研究计划/进度，已被 [ARCHITECTURE_V3](ARCHITECTURE_V3.md) + [ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md) 取代；当前状态见 [CURRENT_STATUS](CURRENT_STATUS.md)，数字以 [RESULTS](RESULTS.md) 与 [STATISTICAL_AUDIT](STATISTICAL_AUDIT_2026-12.md) 为准。正文保留原文，仅用于追溯。
+
 > **最后更新**：2026-10-28
 > **当前阶段**：毕设推进——选题定稿待导师批准；实验主线数据已冻结，转入数据集交付与论文写作
 > **单一入口**：状态以此页为准；计划见 [PLAN.md](PLAN.md)，研究问题见 [RESEARCH.md](RESEARCH.md)。

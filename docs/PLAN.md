@@ -1,5 +1,7 @@
 # 执行计划（毕业设计 · 2026-10-24 定稿）
 
+> 📜 **历史文档**：本文反映当时（2026-10）的研究计划/进度，已被 [ARCHITECTURE_V3](ARCHITECTURE_V3.md) + [ADR-004](decisions/ADR-004-contract-gated-verifiable-hierarchy.md) 取代；当前状态见 [CURRENT_STATUS](CURRENT_STATUS.md)，数字以 [RESULTS](RESULTS.md) 与 [STATISTICAL_AUDIT](STATISTICAL_AUDIT_2026-12.md) 为准。正文保留原文，仅用于追溯。
+
 [返回首页](../README.md) · [研究问题](RESEARCH.md) · [进度看板](PROGRESS.md) · [每日日志](journal/README.md)
 
 > 本文件是**唯一执行计划**。研究问题见 [RESEARCH.md](RESEARCH.md)，实时状态见 [PROGRESS.md](PROGRESS.md)。
