@@ -248,10 +248,14 @@ def miss_of(ep: dict[str, Any]) -> float | None:
 
 
 def diagnose_constant(rows: list[dict[str, Any]], field: str = "steps") -> dict[str, Any]:
-    vals = [e.get(field) for e in rows if isinstance(e.get(field), (int, float))]
+    vals: list[float] = []
+    for e in rows:
+        v = e.get(field)
+        if isinstance(v, (int, float)):
+            vals.append(float(v))
     if not vals:
         return {"field": field, "n": 0}
-    uniq = sorted(set(vals))
+    uniq: list[float] = sorted(set(vals))
     return {"field": field, "n": len(vals), "n_unique": len(uniq),
             "unique_values": uniq[:8], "min": min(vals), "max": max(vals),
             "constant": len(uniq) == 1}
@@ -481,9 +485,13 @@ def evidence_layer_report(evid_dir: pathlib.Path | None, repo: pathlib.Path | No
             # 终点误差配对（坐标现算）
             mo = {e.get("seed"): miss_of(e) for e in oa}
             mt = {e.get("seed"): miss_of(e) for e in tr}
-            common = sorted(set(mo) & set(mt))
-            if common and all(mo[s] is not None and mt[s] is not None for s in common):
-                d_miss = [mo[s] - mt[s] for s in common]
+            common = sorted((k for k in set(mo) & set(mt) if k is not None), key=str)
+            d_miss: list[float] = []
+            for k in common:
+                va, vb = mo[k], mt[k]
+                if va is not None and vb is not None:
+                    d_miss.append(va - vb)
+            if common and len(d_miss) == len(common):
                 dm = paired_continuous(d_miss)
                 print(f"  终点误差差(oracle−trained, m)：mean={dm['mean']:.4f} sd={dm['sd']:.4g} "
                       f"range=[{dm['min']:.4f},{dm['max']:.4f}]"
