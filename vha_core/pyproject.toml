@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vha-core"
+version = "0.1.0"
+description = "Reference L1 action arbitration gate (VAL) for a contract-gated verifiable hierarchical embodied architecture"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Anhao1314" }]
+keywords = ["legged-robotics", "verification", "safety-gate", "hierarchical-control", "contract"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[tool.setuptools]
+packages = ["vha_core"]
