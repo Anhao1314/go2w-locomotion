@@ -152,6 +152,10 @@ class Go2Sim2SimEnv:
         halt_mode: str = "DAMPED_STOP",
         stale_obs_steps: int = 0,
         bypass_cmd_clamp: bool = False,
+        reset_joint_noise_std_rad: float = 0.0,
+        reset_base_vel_noise_std: float = 0.0,
+        obs_noise_std: float = 0.0,
+        push_angle_noise_std_rad: float = 0.0,
     ) -> None:
         if task not in ("velocity", "sequence"):
             raise ValueError(f"unknown task {task!r}")
@@ -162,6 +166,19 @@ class Go2Sim2SimEnv:
             )
         if int(stale_obs_steps) < 0:
             raise ValueError("stale_obs_steps must be >= 0")
+        for name, value in (
+            ("reset_joint_noise_std_rad", reset_joint_noise_std_rad),
+            ("reset_base_vel_noise_std", reset_base_vel_noise_std),
+            ("obs_noise_std", obs_noise_std),
+            ("push_angle_noise_std_rad", push_angle_noise_std_rad),
+        ):
+            if float(value) < 0.0:
+                raise ValueError(f"{name} must be >= 0")
+        self.reset_joint_noise_std_rad = float(reset_joint_noise_std_rad)
+        self.reset_base_vel_noise_std = float(reset_base_vel_noise_std)
+        self.obs_noise_std = float(obs_noise_std)
+        self.push_angle_noise_std_rad = float(push_angle_noise_std_rad)
+        self._push_angle_offset_rad = 0.0
         self.halt_mode = halt_mode
         self.stale_obs_steps = int(stale_obs_steps)
         self.bypass_cmd_clamp = bool(bypass_cmd_clamp)
@@ -322,7 +339,7 @@ class Go2Sim2SimEnv:
         joint_pos, joint_vel = self._joint_state_isaac_order()
         joint_pos_rel = joint_pos - DEFAULT_JOINT_POS_ISAAC
         if self.task == "velocity":
-            return np.concatenate(
+            obs = np.concatenate(
                 [
                     linear,
                     angular,
@@ -333,21 +350,27 @@ class Go2Sim2SimEnv:
                     self._last_action,
                 ]
             )
-        update = self._stage_update
-        assert update is not None  # set by reset()/step()
-        return np.concatenate(
-            [
-                linear,
-                angular,
-                projected_gravity,
-                np.array(update.command),
-                joint_pos_rel,
-                joint_vel,
-                self._last_action,
-                np.array(update.onehot),
-                np.array([update.remaining, update.heading_error]),
-            ]
-        )
+        else:
+            update = self._stage_update
+            assert update is not None  # set by reset()/step()
+            obs = np.concatenate(
+                [
+                    linear,
+                    angular,
+                    projected_gravity,
+                    np.array(update.command),
+                    joint_pos_rel,
+                    joint_vel,
+                    self._last_action,
+                    np.array(update.onehot),
+                    np.array([update.remaining, update.heading_error]),
+                ]
+            )
+        if self.obs_noise_std > 0.0:
+            # Deterministic per (seed, step) so repeated reads at the same step agree.
+            noise_rng = np.random.default_rng(self.seed * 1000003 + self._step_count)
+            obs = obs + noise_rng.normal(0.0, self.obs_noise_std, size=obs.shape)
+        return obs
 
     # --- observation freshness wrapper --------------------------------------
     def _record_observation(self) -> None:
@@ -491,6 +514,19 @@ class Go2Sim2SimEnv:
         self.data.qpos[2] = DEFAULT_BASE_Z
         self.data.qpos[3:7] = (math.cos(yaw / 2.0), 0.0, 0.0, math.sin(yaw / 2.0))
         self.data.qvel[:] = 0.0
+        if self.reset_joint_noise_std_rad > 0.0:
+            self.data.qpos[self.isaac_qpos_adr] += self._rng.normal(
+                0.0, self.reset_joint_noise_std_rad, size=NUM_JOINTS
+            )
+        if self.reset_base_vel_noise_std > 0.0:
+            self.data.qvel[0:6] = self._rng.normal(
+                0.0, self.reset_base_vel_noise_std, size=6
+            )
+        self._push_angle_offset_rad = (
+            float(self._rng.normal(0.0, self.push_angle_noise_std_rad))
+            if self.push_angle_noise_std_rad > 0.0
+            else 0.0
+        )
         self.data.ctrl[:] = 0.0
         mujoco.mj_forward(self.model, self.data)
 
@@ -518,7 +554,10 @@ class Go2Sim2SimEnv:
                 and self.push_start_step <= self._step_count
                 < self.push_start_step + self.push_steps):
             heading = self._heading()
-            lateral = np.array([-math.sin(heading), math.cos(heading), 0.0])
+            lx, ly = -math.sin(heading), math.cos(heading)
+            c = math.cos(self._push_angle_offset_rad)
+            s = math.sin(self._push_angle_offset_rad)
+            lateral = np.array([c * lx - s * ly, s * lx + c * ly, 0.0])
             self.data.xfrc_applied[self._base_body_id, :3] = lateral * self.push_force_n
         elif self.push_force_n != 0.0:
             self.data.xfrc_applied[self._base_body_id] = 0.0

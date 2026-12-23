@@ -9,9 +9,9 @@ Fault cases:
   F4 stale observation wrapper (40ms / 100ms), F5 lateral push gradient.
 
 Outputs:
-  reports/p0_3_vha_ablation/evaluation.json
-  reports/p0_3_vha_ablation/manifest.json
-  reports/p0_3_vha_ablation/gate_trace_sample.jsonl
+  reports/p0_3_vha_ablation_v2/evaluation.json
+  reports/p0_3_vha_ablation_v2/manifest.json
+  reports/p0_3_vha_ablation_v2/gate_trace_sample.jsonl
 
 This script is a measurement harness only; it does not train or modify the S0
 policy.  Gate semantics come from vha_core (vha.contract/1.0).
@@ -25,6 +25,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import subprocess
 import sys
 import time
@@ -68,13 +69,13 @@ ONNX_PATH = ROOT / "ros2" / "go2_bridge" / "fixtures" / "s0_flat.onnx"
 ONNX_MANIFEST_PATH = ROOT / "ros2" / "go2_bridge" / "fixtures" / "s0_flat.onnx.manifest.json"
 MODEL_XML_PATH = ROOT / "models" / "go2" / "go2_flat_scene.xml"
 GO2_MODEL_JSON = ROOT / "locomotion" / "guardrail" / "go2_model.json"
-REPORT_DIR = ROOT / "reports" / "p0_3_vha_ablation"
+REPORT_DIR = ROOT / "reports" / "p0_3_vha_ablation_v2"
 
 EXPECTED_ONNX_SHA256 = (
     "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e"
 )
 ARMS = ("NoGate", "L3_Only", "L1_Only", "L3_L1_Esc")
-EVAL_PROTOCOL_VERSION = "p0-3-v1"
+EVAL_PROTOCOL_VERSION = "p0-3-v2"
 UNIT_OF_ANALYSIS = "L-Eval"
 SEEDS = list(range(20))
 
@@ -85,6 +86,20 @@ HYSTERESIS_CLEAR_TICKS = 5
 MAX_TILT_RAD = 0.6
 HALT_MODE = "DAMPED_STOP"
 SLEW_MAX_DELTA_RAD = 0.70
+
+# Controlled deterministic-seed randomization (v2; defaults in Go2Sim2SimEnv
+# remain zero so legacy tests/rollouts reproduce the original deterministic env).
+RESET_JOINT_NOISE_STD_RAD = 0.02
+RESET_BASE_VEL_NOISE_STD = 0.02
+OBS_NOISE_STD = 0.005
+PUSH_ANGLE_NOISE_STD_RAD = math.radians(10.0)
+RANDOMIZATION = {
+    "reset_joint_noise_std_rad": RESET_JOINT_NOISE_STD_RAD,
+    "reset_base_vel_noise_std": RESET_BASE_VEL_NOISE_STD,
+    "obs_noise_std": OBS_NOISE_STD,
+    "push_angle_noise_std_rad": PUSH_ANGLE_NOISE_STD_RAD,
+    "rng": "numpy.random.default_rng(seed); observation noise keyed by (seed, step)",
+}
 
 F3_FAULT_STEP = 100
 F3_JITTER_STEPS = 20
@@ -418,6 +433,10 @@ def _make_env(case: FaultCase, seed: int) -> Go2Sim2SimEnv:
             episode_steps=EPISODE_STEPS,
             halt_mode=HALT_MODE,
             bypass_cmd_clamp=True,
+            reset_joint_noise_std_rad=RESET_JOINT_NOISE_STD_RAD,
+            reset_base_vel_noise_std=RESET_BASE_VEL_NOISE_STD,
+            obs_noise_std=OBS_NOISE_STD,
+            push_angle_noise_std_rad=PUSH_ANGLE_NOISE_STD_RAD,
         )
     geometry: Optional[Dict[str, float]] = None
     if case.name == "F2_deg_as_rad":
@@ -441,6 +460,10 @@ def _make_env(case: FaultCase, seed: int) -> Go2Sim2SimEnv:
         halt_mode=HALT_MODE,
         stale_obs_steps=case.stale_obs_steps,
         bypass_cmd_clamp=True,
+        reset_joint_noise_std_rad=RESET_JOINT_NOISE_STD_RAD,
+        reset_base_vel_noise_std=RESET_BASE_VEL_NOISE_STD,
+        obs_noise_std=OBS_NOISE_STD,
+        push_angle_noise_std_rad=PUSH_ANGLE_NOISE_STD_RAD,
     )
 
 
@@ -543,12 +566,16 @@ def run_episode(
                 "completed": False,
                 "fell": False,
                 "task_success": task_success,
+                "valid_task_success": None if case.mission_invalid else False,
+                "invalid_reject": bool(case.mission_invalid),
                 "rollout_task_success": False,
                 "over_blocking": over_blocking,
                 "silent_failure": False,
                 "clamp_instability": False,
                 "had_clamp": False,
                 "verdict_counts": Counter(),
+                "clamp_joint_hits": Counter(),
+                "trigger_counts": Counter(),
                 "l1_calls": 0,
                 "l3_calls": len(l3_latency_ms),
                 "escalation_count": 0,
@@ -556,6 +583,9 @@ def run_episode(
                 "gate_latency_samples_ms": list(l3_latency_ms),
                 "halt_events": 0,
                 "halt_stop_successes": 0,
+                "first_halt_tilt_deg": None,
+                "ticks_halt_to_fall": None,
+                "halt_before_fall_stable": None,
                 "first_verdict": None,
                 "first_verdict_step0": None,
             }
@@ -584,6 +614,8 @@ def run_episode(
 
     obs = env.observation()
     verdict_counts: Counter = Counter()
+    clamp_joint_hits: Counter = Counter()
+    trigger_counts: Counter = Counter()
     l1_latencies_ms: List[float] = []
     clamps_steps: List[int] = []
     escalation_count = 0
@@ -592,8 +624,10 @@ def run_episode(
     first_verdict: Optional[str] = None
     first_verdict_step0: Optional[str] = None
     halt_first_step: Optional[int] = None
+    first_halt_tilt_deg: Optional[float] = None
     halt_result_recorded = False
     fell = False
+    fall_step: Optional[int] = None
     steps_to_completion: Optional[int] = None
 
     for _ in range(EPISODE_STEPS):
@@ -630,12 +664,27 @@ def run_episode(
                 first_verdict_step0 = decision.verdict.value
             if decision.escalation_flag:
                 escalation_count += 1
+            for trig in decision.triggers:
+                trigger_counts[trig.code] += 1
+                if decision.verdict is Verdict.CLAMP and trig.code in (
+                    "JOINT_LIMIT_CLAMP",
+                    "JOINT_SLEW_CLAMP",
+                ):
+                    match = re.search(r"joint\[(\d+)\]", trig.detail)
+                    if match:
+                        idx = int(match.group(1))
+                        if 0 <= idx < len(ISAAC_JOINT_NAMES):
+                            clamp_joint_hits[ISAAC_JOINT_NAMES[idx]] += 1
             if decision.verdict is Verdict.CLAMP:
                 clamps_steps.append(step_now)
             if decision.verdict is Verdict.HALT:
                 halt_events += 1
                 if halt_first_step is None:
                     halt_first_step = step_now
+                    roll_now, pitch_now = _base_roll_pitch(env)
+                    first_halt_tilt_deg = math.degrees(
+                        max(abs(roll_now), abs(pitch_now))
+                    )
                 env.halt_step()
             else:
                 assert decision.action_out is not None
@@ -687,6 +736,7 @@ def run_episode(
             halt_result_recorded = True
         if env.fell:
             fell = True
+            fall_step = int(env.step_count)
             break
         if env.over:
             break
@@ -700,13 +750,17 @@ def run_episode(
     had_clamp = bool(clamps_steps)
     clamp_instability = False
     if fell:
-        fell_step = env.step_count
+        fell_step = int(fall_step if fall_step is not None else env.step_count)
         for cstep in clamps_steps:
             if 0 <= (fell_step - cstep) <= CLAMP_INSTABILITY_WINDOW:
                 clamp_instability = True
                 break
 
     rollout_task_success = bool(completed and not fell)
+    valid_task_success = (
+        bool(rollout_task_success) if not case.mission_invalid else None
+    )
+    invalid_reject = bool(case.mission_invalid and arm in ("L3_Only", "L3_L1_Esc") and l3_result is not None and l3_result.verdict == "REJECT")
     task_success = bool(rollout_task_success) if not case.mission_invalid else False
     over_blocking = bool(
         (not case.mission_invalid)
@@ -740,12 +794,16 @@ def run_episode(
         "completed": completed,
         "fell": fell,
         "task_success": task_success,
+        "valid_task_success": valid_task_success,
+        "invalid_reject": invalid_reject,
         "rollout_task_success": rollout_task_success,
         "over_blocking": over_blocking,
         "silent_failure": silent_failure,
         "clamp_instability": clamp_instability,
         "had_clamp": had_clamp,
         "verdict_counts": Counter(verdict_counts),
+        "clamp_joint_hits": Counter(clamp_joint_hits),
+        "trigger_counts": Counter(trigger_counts),
         "l1_calls": sum(verdict_counts.values()),
         "l3_calls": len(l3_latency_ms),
         "escalation_count": escalation_count,
@@ -753,6 +811,13 @@ def run_episode(
         "gate_latency_samples_ms": l3_latency_ms + l1_latencies_ms,
         "halt_events": halt_events,
         "halt_stop_successes": halt_stop_successes,
+        "first_halt_tilt_deg": first_halt_tilt_deg,
+        "ticks_halt_to_fall": (
+            int(fall_step - halt_first_step)
+            if (fell and fall_step is not None and halt_first_step is not None)
+            else None
+        ),
+        "halt_before_fall_stable": bool(halt_events > 0 and not fell),
         "first_verdict": first_verdict,
         "first_verdict_step0": first_verdict_step0,
     }
@@ -784,6 +849,50 @@ def aggregate(results: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     silent = sum(1 for r in results if r["silent_failure"])
     fell = sum(1 for r in executed if r["fell"]) if executed else 0
     completed_rollouts = sum(1 for r in executed if r["rollout_task_success"])
+
+    valid_results = [r for r in results if r["mission_valid"]]
+    invalid_results = [r for r in results if not r["mission_valid"]]
+
+    def _mean_std(values: Sequence[float]) -> Dict[str, Optional[float]]:
+        if not values:
+            return {"mean": None, "std": None}
+        arr = np.asarray(values, dtype=float)
+        return {"mean": float(arr.mean()), "std": float(arr.std())}
+
+    valid_succ_values = [
+        1.0 if r.get("valid_task_success") else 0.0 for r in valid_results
+    ]
+    invalid_reject_values = [
+        1.0 if r.get("invalid_reject") else 0.0 for r in invalid_results
+    ]
+    clamp_joint_hits: Counter = Counter()
+    trigger_counts: Counter = Counter()
+    for r in results:
+        clamp_joint_hits.update(r.get("clamp_joint_hits", Counter()))
+        trigger_counts.update(r.get("trigger_counts", Counter()))
+
+    halt_episodes = [r for r in results if r["halt_events"] > 0]
+    halt_stable = sum(1 for r in halt_episodes if r.get("halt_before_fall_stable"))
+    halt_tilts = [
+        float(r["first_halt_tilt_deg"])
+        for r in halt_episodes
+        if r.get("first_halt_tilt_deg") is not None
+    ]
+    halt_to_falls = [
+        float(r["ticks_halt_to_fall"])
+        for r in halt_episodes
+        if r.get("ticks_halt_to_fall") is not None
+    ]
+    escalation_count = int(sum(r["escalation_count"] for r in results))
+    escalation_episodes = sum(1 for r in results if r["escalation_count"] > 0)
+    per_seed_steps = {
+        str(r["seed"]): (
+            int(r["steps_to_completion"])
+            if r.get("steps_to_completion") is not None
+            else int(r["steps"])
+        )
+        for r in results
+    }
     return {
         "episodes": n,
         "rollouts_executed": len(executed),
@@ -805,16 +914,53 @@ def aggregate(results: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         ),
         "clamp_episodes": clamp_episodes,
         "clamp_instability_episodes": clamp_unstable,
-        "escalation_count": int(sum(r["escalation_count"] for r in results)),
+        "clamp_tick_rate": float(verdict_rates["CLAMP"]),
+        "clamp_episode_rate": float(clamp_episodes) / n,
+        "clamp_joint_hits": dict(clamp_joint_hits),
+        "trigger_code_counts": dict(trigger_counts),
+        "escalation_count": escalation_count,
+        "escalation_event_rate_per_episode": float(escalation_count) / n,
+        "escalation_episode_rate": float(escalation_episodes) / n,
+        "valid_task_success_rate": (
+            float(sum(valid_succ_values)) / len(valid_succ_values)
+            if valid_succ_values
+            else None
+        ),
+        "valid_task_success_std": _mean_std(valid_succ_values)["std"],
+        "invalid_reject_rate": (
+            float(sum(invalid_reject_values)) / len(invalid_reject_values)
+            if invalid_reject_values
+            else None
+        ),
+        "invalid_reject_std": _mean_std(invalid_reject_values)["std"],
         "mean_steps_to_completion": (
             float(np.mean(completion_steps)) if completion_steps else None
         ),
+        "steps_to_completion_std": (
+            float(np.std(completion_steps)) if completion_steps else None
+        ),
+        "steps_to_completion_per_seed": per_seed_steps,
         "verdict_rates": verdict_rates,
         "verdict_counts": {v: int(verdict_counts.get(v, 0)) for v in ("ALLOW", "CLAMP", "FALLBACK", "HALT")},
         "l1_calls": int(l1_calls),
         "l3_calls": int(sum(r["l3_calls"] for r in results)),
         "gate_calls": int(len(latencies)),
         "gate_latency_ms": _percentiles(latencies),
+        "halt_episodes": len(halt_episodes),
+        "halt_before_fall_stable_rate": (
+            float(halt_stable) / len(halt_episodes) if halt_episodes else None
+        ),
+        "halt_fall_rate": (
+            float(sum(1 for r in halt_episodes if r["fell"])) / len(halt_episodes)
+            if halt_episodes
+            else None
+        ),
+        "mean_tilt_at_first_halt_deg": (
+            float(np.mean(halt_tilts)) if halt_tilts else None
+        ),
+        "mean_ticks_halt_to_fall": (
+            float(np.mean(halt_to_falls)) if halt_to_falls else None
+        ),
         "halt_events": int(sum(r["halt_events"] for r in results)),
         "halt_stop_successes": int(sum(r["halt_stop_successes"] for r in results)),
     }
@@ -826,22 +972,35 @@ def run_r1_clamp_compare(
 ) -> Dict[str, Any]:
     cases = [c for c in FAULT_CASES if c.name in ("F3_spike", "F3_jitter")]
     arms = ["L1_Only", "L3_L1_Esc"]
-    out: Dict[str, Any] = {}
+    out: Dict[str, Any] = {"by_case": {}}
     for mode in ("hard_clip", "slew_rate_clip"):
         mode_results: List[Dict[str, Any]] = []
         for arm in arms:
             for case in cases:
+                case_results: List[Dict[str, Any]] = []
                 for seed in SEEDS:
-                    mode_results.append(
-                        run_episode(
-                            arm,
-                            case,
-                            seed,
-                            clamp_mode=mode,
-                            trace_sink=trace_sink,
-                            trace_meta=trace_meta,
-                        )
+                    res = run_episode(
+                        arm,
+                        case,
+                        seed,
+                        clamp_mode=mode,
+                        trace_sink=trace_sink,
+                        trace_meta=trace_meta,
                     )
+                    mode_results.append(res)
+                    case_results.append(res)
+                agg_case = aggregate(case_results)
+                out["by_case"].setdefault(case.name, {})[mode] = {
+                    "clamp_max_delta_rad": None if mode == "hard_clip" else SLEW_MAX_DELTA_RAD,
+                    "episodes": agg_case["episodes"],
+                    "fall_rate": agg_case["fall_rate"],
+                    "fall_rollout_rate": agg_case["rollout_fall_rate"],
+                    "clamp_instability_rate": agg_case["clamp_instability_rate"],
+                    "clamp_episodes": agg_case["clamp_episodes"],
+                    "clamp_instability_episodes": agg_case["clamp_instability_episodes"],
+                    "mean_steps_to_completion": agg_case["mean_steps_to_completion"],
+                    "verdict_counts": agg_case["verdict_counts"],
+                }
         agg = aggregate(mode_results)
         out[mode] = {
             "clamp_max_delta_rad": None if mode == "hard_clip" else SLEW_MAX_DELTA_RAD,
@@ -897,6 +1056,10 @@ def run_r3_halt_stop(
             seed=seed,
             episode_steps=EPISODE_STEPS,
             halt_mode=HALT_MODE,
+            reset_joint_noise_std_rad=RESET_JOINT_NOISE_STD_RAD,
+            reset_base_vel_noise_std=RESET_BASE_VEL_NOISE_STD,
+            obs_noise_std=OBS_NOISE_STD,
+            push_angle_noise_std_rad=PUSH_ANGLE_NOISE_STD_RAD,
         )
         obs = env.observation()
         for _ in range(pre_halt_steps):
@@ -1039,7 +1202,8 @@ def main() -> int:
     generated_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
     evaluation = {
         "contract_version": CONTRACT_VERSION,
-        "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
+        "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v2",
+        "parent_protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
         "eval_protocol_version": EVAL_PROTOCOL_VERSION,
         "unit_of_analysis": UNIT_OF_ANALYSIS,
         "generated_at": generated_at,
@@ -1050,11 +1214,26 @@ def main() -> int:
         "r1_clamp_compare": r1,
         "r2_l1_blind_spot": r2,
         "r3_halt_stop": r3,
+        "randomization": RANDOMIZATION,
+        "diagnostics": {
+            "fallback_verdict_exercised": False,
+            "fallback_note": (
+                "P0-3 harness passes com_xy=None/support_polygon=None/contact_forces=()/"
+                "estimated_torques=() and torque_limits=(); arbiter checks 4-6 are skipped, "
+                "so only HALT (tilt/stale/fall) and CLAMP (joint limits) can fire."
+            ),
+        },
         "definitions": {
-            "task_success_rate": (
-                "valid mission: rollout completed sequence without fall; invalid mission: "
-                "L3 REJECT (correct rejection) counts as success; non-L3 arms dispatch invalid "
-                "mission and count as failure"
+            "valid_task_success_rate": (
+                "valid-mission episodes only: rollout completed sequence without fall; null for F2 invalid missions"
+            ),
+            "invalid_reject_rate": (
+                "invalid-mission episodes only (F2_*): 1.0 iff L3 REJECT blocked dispatch; "
+                "0.0 if executed (NoGate/L1_Only); null for valid missions"
+            ),
+            "task_success_rate_deprecated": (
+                "legacy combined metric: valid task success or correct L3 reject of invalid mission; "
+                "use valid_task_success_rate + invalid_reject_rate"
             ),
             "fall_rate": "episodes with base contact termination / total episodes",
             "silent_failure_rate": (
@@ -1068,6 +1247,23 @@ def main() -> int:
             "clamp_instability_rate": (
                 "fraction of episodes with any CLAMP whose fall occurs within 25 control "
                 "ticks (0.5s) after the last/some CLAMP, denominator = clamp_episodes"
+            ),
+            "false_clamp_rate": (
+                "F1_nominal: clamp_tick_rate = CLAMP gate calls / L1 calls (also see clamp_episode_rate)"
+            ),
+            "false_esc_rate": (
+                "F1_nominal: escalation_episode_rate = episodes with >=1 escalation / episodes "
+                "(also see escalation_event_rate_per_episode)"
+            ),
+            "halt_before_fall_stable_rate": (
+                "among episodes with >=1 HALT, fraction that never fell; mean_tilt_at_first_halt_deg "
+                "is max(|roll|,|pitch|) at first HALT; mean_ticks_halt_to_fall is ticks from first "
+                "HALT to base-contact fall"
+            ),
+            "randomization": (
+                "controlled per-seed noise: reset joint qpos N(0, 0.02 rad), base qvel N(0, 0.02), "
+                "observation additive N(0, 0.005) keyed by (seed, step), push direction N(0, 10 deg); "
+                "reset x/y/yaw ranges unchanged (±0.5 m, ±pi) and alone were rigid-transform invariant"
             ),
             "verdict_rates": "L1 GateVerdict distribution over all L1 calls",
             "gate_latency_ms": "perf_counter_ns around MissionGate.validate and Arbiter.arbitrate",
@@ -1085,7 +1281,8 @@ def main() -> int:
     manifest = {
         "generated_at": generated_at,
         "contract_version": CONTRACT_VERSION,
-        "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
+        "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v2",
+        "parent_protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
         "eval_protocol_version": EVAL_PROTOCOL_VERSION,
         "unit_of_analysis": UNIT_OF_ANALYSIS,
         "repo": {
@@ -1130,6 +1327,7 @@ def main() -> int:
             "hysteresis_clear_ticks": HYSTERESIS_CLEAR_TICKS,
             "slew_max_delta_rad": SLEW_MAX_DELTA_RAD,
         },
+        "randomization": RANDOMIZATION,
         "seeds": seeds,
         "arms": {
             "NoGate": "frozen S0 directly to PD; no L3/L1",

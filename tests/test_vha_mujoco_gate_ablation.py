@@ -43,6 +43,28 @@ class Go2EnvHookTests(unittest.TestCase):
             env5.observation()
         self.assertEqual(env5.obs_age_ms, 100.0)
 
+
+    def test_controlled_noise_hooks_are_seed_specific(self) -> None:
+        kwargs = dict(
+            reset_joint_noise_std_rad=0.02,
+            reset_base_vel_noise_std=0.02,
+            obs_noise_std=0.005,
+            push_angle_noise_std_rad=0.17453292519943295,
+        )
+        def trace(seed: int) -> list[float]:
+            env = Go2Sim2SimEnv("sequence", seed=seed, episode_steps=50, **kwargs)
+            obs = env.observation()
+            out = [float(obs[0])]
+            self.assertEqual(obs.tolist(), env.observation().tolist())
+            for _ in range(15):
+                env.step(np.zeros(12))
+                obs = env.observation()
+                out.append(float(obs[0]))
+            return out
+
+        self.assertEqual(trace(3), trace(3))
+        self.assertNotEqual(trace(3), trace(4))
+
     def test_damped_stop_halts_mid_walk_without_fall(self) -> None:
         env = Go2Sim2SimEnv(
             "sequence", seed=0, episode_steps=400, halt_mode="DAMPED_STOP"
