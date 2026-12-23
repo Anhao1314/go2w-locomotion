@@ -1,0 +1,9 @@
+{
+  "schema_version": "vha.strategy/v0.1",
+  "rules": [],
+  "defaults": {
+    "on_unknown": "retry_same_waypoint",
+    "max_retries": 1,
+    "max_replans": 0
+  }
+}

@@ -35,6 +35,15 @@ jobs:
         # .venv311), so CI type-checks the pure-Python parts of the package
         run: pyright rl scripts mujoco_demos mora ros2/go2_bridge vla locomotion/eval locomotion/baselines locomotion/__init__.py
 
+  rust-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test Rust workspace (self-evolution P0)
+        run: cargo test --manifest-path rust/Cargo.toml --workspace
+
   cpp-build-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

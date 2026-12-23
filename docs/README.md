@@ -29,6 +29,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [`vha_core/README.md`](../vha_core/README.md) | **L1 动作仲裁门参考实现**：`ALLOW/CLAMP/FALLBACK/HALT`、Trace JSONL、23 个纯标准库单测（未接 MuJoCo/Isaac） |
+| [EVOLUTION_P0.md](EVOLUTION_P0.md) · [`rust/README.md`](../rust/README.md) | **自进化 P0（E0/E1）**：`vha-registry` 内容寻址/审批/回滚 + `vha-evolve` 失败挖掘/提案/Evolution Gate；合成 fixture 机制验证与真实证据适配器（**不是机器人实验证据**） |
 | [`scripts/go2w_paired_stats.py`](../scripts/go2w_paired_stats.py) | **统计复核脚本**：Fisher 精确、McNemar 精确、Clopper-Pearson、Wilson、Newcombe；`--selftest`；区分训练种子 / 评估种子 / 几何条件 |
 | [`reports/evidence/training-seeds-2026-12-22/`](../reports/evidence/training-seeds-2026-12-22/) | 五训练种子索引模板（文档陈述值 + 权威列待 Windows 原始 `evaluation.json` 补齐说明） |
 | [`scripts/README.md`](../scripts/README.md) | 训练、评估、取证、统计与辅助脚本导航 |

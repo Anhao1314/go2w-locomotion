@@ -23,6 +23,7 @@
 | **Go2W Phase-1** | 冻结历史实验，不作为当前主线。 |
 | **VLA（独立线）** | SmolVLA/LIBERO 探索，含负结果与测量波动（权威 50/100=0.50）；**不作为 Go2 毕设成果**。 |
 | **证据面工具** | `go2w_paired_stats.py` 已入库 `scripts/`（纯标准库，`--selftest` 通过）；`vha_core` Trace JSONL 已入库；`legged-eval-rigor` v0.1.0 在本地未合并。 |
+| **自进化 P0（Evolution 平面）** | ✅ 已入库 `docs/EVOLUTION_P0.md` + `rust/`（`vha-registry` + `vha-evolve`）：E0 记忆/E1 策略候选、失败聚类、Evolution Gate、审批/回滚；Rust 18 tests + Python 5 tests 通过；**仅在合成 reference fixture 上跑通机制，未接 MuJoCo/Isaac，也未让运行时消费 active artifact**。 |
 
 ## 当前优先事项（按 P0→P2）
 
@@ -31,6 +32,8 @@
 1. ✅ 已完成：架构 V3 + ADR-004 + 重写版 RESULTS / CURRENT_STATUS / STATISTICAL_AUDIT 入库。
 2. ✅ 已完成：`vha_core` L1 参考实现 + 23 单测入库；`go2w_paired_stats.py` 入 `scripts/` 并接入 CI（selftest）。
 3. ⏳ 待办：合入本地 `vhln-core`（L3/L4 原型）并与 L1 共享 Trace schema。
+4. ✅ 已完成（2026-12-23）：自进化 P0 —— `rust/`（`vha-registry` + `vha-evolve`）实现 E0/E1 候选、失败挖掘、Evolution Gate、审批/回滚；真实证据只读适配器与合成 reference fixture 闭环。**未接真实仿真，不声称机器人结果**；详见 [`EVOLUTION_P0.md`](EVOLUTION_P0.md)。
+5. ⏳ 待办（自进化 P1）：让 `vha-agent`/Recovery 读取 active `strategy_config`；真实 MuJoCo/Isaac 独立种子评测器输出 `vha.eval_report/v0.1`；记忆检索与 TTL；统计功效与多训练种子配对。
 
 ### P0（Windows 机，解锁后）
 

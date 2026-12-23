@@ -7,6 +7,7 @@
 | Go2 训练 | [train_locomotion.py](train_locomotion.py), [train_ab.py](train_ab.py), [train_layered.py](train_layered.py) |
 | 协议与证据 | [eval_protocol.py](eval_protocol.py), [run_evidence.py](run_evidence.py), [collect_run_evidence.py](collect_run_evidence.py) |
 | 统计复核 | [go2w_paired_stats.py](go2w_paired_stats.py)（纯标准库；Fisher/McNemar/CP/Wilson/Newcombe；`--selftest`；在仓库根运行） |
+| 自进化 P0 | [vha_evolve_adapter.py](vha_evolve_adapter.py)（只读把 `evaluation.json` 转成 `EpisodeRecord`）、[vha_evolve_reference_eval.py](vha_evolve_reference_eval.py)（合成 reference suite 的机制级评测器，**非机器人实验证据**） |
 | Sim-to-Sim | [export_s4_policy.py](export_s4_policy.py), [eval_s4_sim2sim.py](eval_s4_sim2sim.py), [eval_s2_generalization.py](eval_s2_generalization.py), [eval_c0_baseline.py](eval_c0_baseline.py) |
 | 轻地形 | [smoke_s2b_env.py](smoke_s2b_env.py), [preview_s2b_terrain.py](preview_s2b_terrain.py) |
 | Phase-1 Go2W（冻结） | [bc_pretrain.py](bc_pretrain.py), [dagger_train.py](dagger_train.py), [evaluate_navigation.py](evaluate_navigation.py), [gen_demo_trajectory.py](gen_demo_trajectory.py) |

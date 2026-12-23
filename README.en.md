@@ -25,7 +25,7 @@
 - **One audit of our own evaluation**: under the current deterministic sequence evaluation protocol, the 20 frozen evaluation episodes are effectively rigid re-replays of one local trajectory, **n_eff ≈ 1** in behavior space. Independent-group Fisher $p \approx 0.0476$ (n=5, borderline); paired McNemar $p = 0.125$. **Evaluation episodes are not independent training seeds** — read the [statistical audit](docs/STATISTICAL_AUDIT_2026-12.md) before citing numbers.
 - **One reproducible sim-to-sim and evidence chain**: policies trained in Isaac Lab transfer to MuJoCo 3.11 via ONNX with zero policy changes; key claims trace to raw JSON under `reports/evidence/`; the protocol was frozen on 2026-10-22 ([EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md)); a simulated ROS 2 DDS probe passes.
 
-> **Maturity in one line**: the S2/S1/S0 stack, attribution ablation, sim-to-sim and evidence bundles are on `main`. The architecture mainline is now [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md). L1 arbitration has an in-repo [`vha_core`](vha_core/README.md) Python reference (23 unit tests, not wired to a simulator), and [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) is merged and checked by CI. The L3/L4 `vhln-core` prototype and `legged-eval-rigor` remain standalone prototypes, not yet merged.
+> **Maturity in one line**: the S2/S1/S0 stack, attribution ablation, sim-to-sim and evidence bundles are on `main`. The architecture mainline is now [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md). L1 arbitration has an in-repo [`vha_core`](vha_core/README.md) Python reference (23 unit tests, not wired to a simulator), and [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) is merged and checked by CI. Self-evolution P0 ([`vha-registry` + `vha-evolve`](docs/EVOLUTION_P0.md): E0 memory, E1 strategy, Evolution Gate and rollback) is merged and passes a synthetic reference-fixture loop (**not robot evidence**; not yet wired to MuJoCo/Isaac). The L3/L4 `vhln-core` prototype and `legged-eval-rigor` remain standalone prototypes, not yet merged.
 
 ---
 
@@ -139,6 +139,9 @@ python -m unittest discover -s vha_core/tests -t .
 
 # Paired statistics / evidence-unit audit (standard library only)
 python scripts/go2w_paired_stats.py --selftest
+
+# Self-evolution P0: vha-registry + vha-evolve (18 Rust tests)
+cargo test --manifest-path rust/Cargo.toml --workspace
 ```
 
 - **Sim-to-sim / ONNX**: see [`locomotion/sim2sim/README.md`](locomotion/sim2sim/README.md); ROS 2 DDS bridge: [`ros2/go2_bridge/README.md`](ros2/go2_bridge/README.md).
@@ -152,6 +155,7 @@ python scripts/go2w_paired_stats.py --selftest
 | [`locomotion/`](locomotion/README.md) | Go2 mainline: `isaac/` training, `sequence/` task, `sim2sim/`, `eval/`, `baselines/`, `guardrail/` |
 | [`mora/`](mora/README.md) | Cross-stage training runtime: planner / policy / progress / memory / adapters |
 | [`vha_core/`](vha_core/README.md) | Architecture mainline **L1 reference**: contract-gated arbiter `ALLOW/CLAMP/FALLBACK/HALT`, Trace JSONL, 23 tests |
+| [`rust/`](rust/README.md) | **Self-evolution P0 control plane**: `vha-registry` (content-addressed artifacts, approval, rollback) + `vha-evolve` (E0/E1 failure mining, proposals, Evolution Gate); see [EVOLUTION_P0](docs/EVOLUTION_P0.md) |
 | [`scripts/`](scripts/README.md) | Training, evaluation, evidence and [`go2w_paired_stats.py`](scripts/go2w_paired_stats.py) |
 | [`cpp/`](cpp/README.md) · [`rl/`](rl/README.md) · [`ros2/`](ros2/go2_bridge/README.md) | Phase-1 Go2W C++/RL stack and simulated ROS 2 bridge |
 | [`vla/`](vla/README.md) | Separate vision-language-action exploration (not Go2 thesis results) |

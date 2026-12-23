@@ -197,6 +197,18 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 
 证据 JSON 的 `summary` 必须自证身份：`git_commit`、`git_dirty`、`checkpoint_sha256`、`onnx_sha256`、`eval_seed_set`、`eval_protocol_version`、`unit_of_analysis`（当前证据 JSON 仅有自由文本 `label`，见审计 E3）。
 
+### 7.3 Evolution 平面（自进化 P0，2026-12-23 已实现）
+
+自进化不是新的控制层，而是与 **Mission Gate** 分工的第四个证据闭环：
+
+- **内环（任务内）**：Recovery/replan，在线、可逆，不改持久策略；
+- **外环（任务间）**：`EpisodeRecord → 失败聚类 → E0/E1 候选 → 离线评测 → Evolution Gate → shadow/promote/rollback`；
+- **安全锁**：P0 只允许 E0 记忆（tier 0）与 E1 声明式策略（tier 1）；`risk_tier >= 2` 必须人工审批，E4 安全核/评测集禁止自动进化；
+- **评测口径**：固定回归集、独立场景种子、安全路径分开报告；固定重放只算回归，不能充当独立样本；
+- **已实现入口**：[`docs/EVOLUTION_P0.md`](EVOLUTION_P0.md)、[`rust/README.md`](../rust/README.md)、`vha-registry`（不可变 artifact + active/rollback）与 `vha-evolve`（挖掘/提案/Gate CLI）。
+
+**边界**：P0 的 reference suite 是合成机制验证，**不是机器人实验证据**；active `strategy_config` 尚未被 MuJoCo/Isaac 或 Agent Runtime 消费（P1）。Evolution Gate 只回答“候选是否值得晋升”，不替代 Mission Gate 对单次任务的安全裁决。
+
 ---
 
 ## 8. 三个可检验假设
@@ -242,6 +254,7 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 - [x] `vha_core` L1 参考实现 + 单测（本仓 `vha_core/`，`python3 -m unittest` 通过）；
 - [ ] 把本地 `vhln-core` 合入主仓（作为 L3/L4 包）并与 L1 共享 trace schema；
 - [x] 把 `go2w_paired_stats.py` 入库 `scripts/`，接入 CI selftest；
+- [x] 自进化 P0：`rust/` 的 `vha-registry` + `vha-evolve`（E0/E1、失败挖掘、Evolution Gate、审批/回滚）与合成 reference fixture 闭环（**未接真实仿真**，见 [EVOLUTION_P0.md](EVOLUTION_P0.md)）；
 - [x] 重写 `README.en.md`、`docs/README.md`、`THESIS_OUTLINE.md`、`THESIS_EVIDENCE_REVIEW.md`（2026-12-23）；
 - [x] 历史文档加时间点横幅（ROADMAP / PLAN / PROGRESS / PROJECT_FLOW / ADR-001 / ARCHITECTURE_V2）。
 
@@ -263,7 +276,8 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 - [ ] L3 Mission Gate 合入主仓并与 L1 共享 trace；
 - [ ] H1/H2 仿真实验完成并入库原始证据；
 - [ ] 论文定题与文献核查完成；
-- [x] README.en / docs 索引 / 论文大纲全量对齐（2026-12-23 第二批）。
+- [x] README.en / docs 索引 / 论文大纲全量对齐（2026-12-23 第二批）；
+- [x] 自进化 P0 有可单测/可回滚的参考实现（`rust/` + `docs/EVOLUTION_P0.md`；仅机制验证，未接真实仿真）。
 
 ---
 

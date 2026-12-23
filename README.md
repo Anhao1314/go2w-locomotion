@@ -25,7 +25,7 @@
 - **一次对自身评测的统计审计**：20 个冻结评估回合在当前确定性协议下近似同一局部轨迹的刚体变换重放（**行为层有效样本量 n_eff ≈ 1**）；独立组 Fisher 双侧 $p≈0.0476$，而按配对种子的精确 McNemar $p=0.125$。**评估回合数不等于独立训练种子数**，引用本仓数字时须同时阅读[统计审计](docs/STATISTICAL_AUDIT_2026-12.md)与[证据审查](docs/THESIS_EVIDENCE_REVIEW.md)。
 - **一条可复现的 Sim-to-Sim 与证据链**：Isaac Lab 训练的策略经 ONNX **零策略改动**迁移到 MuJoCo 3.11；关键结论均落 `reports/evidence/` 原始 JSON，实验协议于 2026-10-22 冻结（[EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md)），并通过 ROS 2 DDS 仿真闭环探针。
 
-> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；架构主线已收敛为 [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md)，L1 动作仲裁门有仓内 [`vha_core`](vha_core/README.md) Python 参考实现（23 单测通过，未接闭环），统计复核脚本 [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 已入库并进 CI；高层任务门 `vhln-core` 与 `legged-eval-rigor` 仍是**独立培育原型，尚未并入本仓**。详见 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
+> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；架构主线已收敛为 [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md)，L1 动作仲裁门有仓内 [`vha_core`](vha_core/README.md) Python 参考实现（23 单测通过，未接闭环），统计复核脚本 [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 已入库并进 CI；**自进化 P0**（[`vha-registry` + `vha-evolve`](docs/EVOLUTION_P0.md)，E0 记忆 + E1 策略 + Evolution Gate + 回滚）已入库并通过合成 reference fixture 闭环（**不是机器人实验证据**，尚未接真实仿真）；高层任务门 `vhln-core` 与 `legged-eval-rigor` 仍是**独立培育原型，尚未并入本仓**。详见 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
 
 ---
 
@@ -241,6 +241,7 @@ python scripts/eval_protocol.py --verify        # 校验冻结协议与证据完
 python -m unittest discover -s tests -p 'test_*.py'
 python -m unittest discover -s vha_core/tests -t .   # L1 vha_core 参考实现（23 单测，无第三方依赖）
 python scripts/go2w_paired_stats.py --selftest     # 统计原语自检（Fisher/McNemar/CP 等）
+cargo test --manifest-path rust/Cargo.toml --workspace # 自进化 P0：vha-registry + vha-evolve（18 单测）
 ```
 
 - **Sim-to-Sim / ONNX 推理**：见 [`locomotion/sim2sim/README.md`](locomotion/sim2sim/README.md)；ROS 2 DDS 桥见 [`ros2/go2_bridge/README.md`](ros2/go2_bridge/README.md)。
@@ -258,6 +259,7 @@ python scripts/go2w_paired_stats.py --selftest     # 统计原语自检（Fisher
 | [`ros2/`](ros2/go2_bridge/README.md) | 仿真 DDS 双向桥（50 Hz，独立探针验收） |
 | [`vla/`](vla/README.md) | **独立**视觉-语言-动作探索（SO-101/SmolVLA/LIBERO，含负结果），**不属于 Go2 毕设成果** |
 | [`vha_core/`](vha_core/README.md) | **架构主线 L1 参考实现**：契约门控仲裁门 `ALLOW/CLAMP/FALLBACK/HALT`、Trace JSONL 与 23 个纯标准库单测（未接闭环） |
+| [`rust/`](rust/README.md) | **自进化 P0 控制面**：`vha-registry`（内容寻址 artifact/审批/回滚）+ `vha-evolve`（E0/E1 失败挖掘/提案/Evolution Gate）；详见 [EVOLUTION_P0](docs/EVOLUTION_P0.md) |
 | [`scripts/`](scripts/README.md) · [`analysis/`](analysis/README.md) · [`tools/`](tools/) | 训练、评估、取证、指标分析与辅助工具；含 [`go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 统计复核 |
 | [`tests/`](tests/README.md) · [`typings/`](typings/) | 工程测试与 Python 类型存根；`.githooks/` 为仓库钩子 |
 | [`data/`](data/README.md) · [`reports/`](reports/README.md) · [`media/`](media/README.md) · [`models/`](models/README.md) | 轨迹数据、报告与原始证据、媒体、模型资产 |

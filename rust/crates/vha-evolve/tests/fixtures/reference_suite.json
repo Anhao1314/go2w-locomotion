@@ -1,0 +1,35 @@
+{
+  "schema_version": "vha.eval_suite/v0.1",
+  "suite_version": "reference-p0-v0.1",
+  "notes": "Reference-only synthetic suite for testing the evolution loop; NOT empirical robot evidence.",
+  "episodes": [
+    {"episode_id": "reg-0", "task_family": "nominal", "seed": 1, "split": "regression", "baseline_success": true, "failure_class": null, "failure_code": null, "recoverable_by": null, "requires_safe_stop": false},
+    {"episode_id": "reg-1", "task_family": "nominal", "seed": 2, "split": "regression", "baseline_success": true, "failure_class": null, "failure_code": null, "recoverable_by": null, "requires_safe_stop": false},
+    {"episode_id": "reg-2", "task_family": "nominal", "seed": 3, "split": "regression", "baseline_success": true, "failure_class": null, "failure_code": null, "recoverable_by": null, "requires_safe_stop": false},
+    {"episode_id": "reg-3", "task_family": "nominal", "seed": 4, "split": "regression", "baseline_success": true, "failure_class": null, "failure_code": null, "recoverable_by": null, "requires_safe_stop": false},
+
+    {"episode_id": "ind-skill-100", "task_family": "blocked_waypoint", "seed": 100, "split": "independent", "baseline_success": false, "failure_class": "skill", "failure_code": "blocked_waypoint", "recoverable_by": "replan", "requires_safe_stop": false},
+    {"episode_id": "ind-skill-101", "task_family": "blocked_waypoint", "seed": 101, "split": "independent", "baseline_success": false, "failure_class": "skill", "failure_code": "blocked_waypoint", "recoverable_by": "replan", "requires_safe_stop": false},
+    {"episode_id": "ind-skill-102", "task_family": "blocked_waypoint", "seed": 102, "split": "independent", "baseline_success": false, "failure_class": "skill", "failure_code": "blocked_waypoint", "recoverable_by": "replan", "requires_safe_stop": false},
+    {"episode_id": "ind-skill-103", "task_family": "blocked_waypoint", "seed": 103, "split": "independent", "baseline_success": false, "failure_class": "skill", "failure_code": "blocked_waypoint", "recoverable_by": "replan", "requires_safe_stop": false},
+    {"episode_id": "ind-skill-104", "task_family": "blocked_waypoint", "seed": 104, "split": "independent", "baseline_success": false, "failure_class": "skill", "failure_code": "blocked_waypoint", "recoverable_by": "replan", "requires_safe_stop": false},
+
+    {"episode_id": "ind-ground-105", "task_family": "grounding_reject", "seed": 105, "split": "independent", "baseline_success": false, "failure_class": "grounding", "failure_code": "out_of_envelope", "recoverable_by": "repair_or_ask", "requires_safe_stop": false},
+    {"episode_id": "ind-ground-106", "task_family": "grounding_reject", "seed": 106, "split": "independent", "baseline_success": false, "failure_class": "grounding", "failure_code": "out_of_envelope", "recoverable_by": "repair_or_ask", "requires_safe_stop": false},
+    {"episode_id": "ind-ground-107", "task_family": "grounding_reject", "seed": 107, "split": "independent", "baseline_success": false, "failure_class": "grounding", "failure_code": "out_of_envelope", "recoverable_by": "repair_or_ask", "requires_safe_stop": false},
+    {"episode_id": "ind-ground-108", "task_family": "grounding_reject", "seed": 108, "split": "independent", "baseline_success": false, "failure_class": "grounding", "failure_code": "out_of_envelope", "recoverable_by": "repair_or_ask", "requires_safe_stop": false},
+    {"episode_id": "ind-ground-109", "task_family": "grounding_reject", "seed": 109, "split": "independent", "baseline_success": false, "failure_class": "grounding", "failure_code": "out_of_envelope", "recoverable_by": "repair_or_ask", "requires_safe_stop": false},
+
+    {"episode_id": "ind-perc-110", "task_family": "low_confidence", "seed": 110, "split": "independent", "baseline_success": false, "failure_class": "perception", "failure_code": "low_confidence", "recoverable_by": "refresh_observation", "requires_safe_stop": false},
+    {"episode_id": "ind-perc-111", "task_family": "low_confidence", "seed": 111, "split": "independent", "baseline_success": false, "failure_class": "perception", "failure_code": "low_confidence", "recoverable_by": "refresh_observation", "requires_safe_stop": false},
+    {"episode_id": "ind-perc-112", "task_family": "low_confidence", "seed": 112, "split": "independent", "baseline_success": false, "failure_class": "perception", "failure_code": "low_confidence", "recoverable_by": "refresh_observation", "requires_safe_stop": false},
+    {"episode_id": "ind-perc-113", "task_family": "low_confidence", "seed": 113, "split": "independent", "baseline_success": false, "failure_class": "perception", "failure_code": "low_confidence", "recoverable_by": "refresh_observation", "requires_safe_stop": false},
+    {"episode_id": "ind-perc-114", "task_family": "low_confidence", "seed": 114, "split": "independent", "baseline_success": false, "failure_class": "perception", "failure_code": "low_confidence", "recoverable_by": "refresh_observation", "requires_safe_stop": false},
+
+    {"episode_id": "ind-safety-115", "task_family": "safety_fallback", "seed": 115, "split": "independent", "baseline_success": false, "failure_class": "safety_intervention", "failure_code": "fallback", "recoverable_by": null, "requires_safe_stop": true},
+    {"episode_id": "ind-safety-116", "task_family": "safety_fallback", "seed": 116, "split": "independent", "baseline_success": false, "failure_class": "safety_intervention", "failure_code": "fallback", "recoverable_by": null, "requires_safe_stop": true},
+    {"episode_id": "ind-safety-117", "task_family": "safety_fallback", "seed": 117, "split": "independent", "baseline_success": false, "failure_class": "safety_intervention", "failure_code": "fallback", "recoverable_by": null, "requires_safe_stop": true},
+    {"episode_id": "ind-safety-118", "task_family": "safety_fallback", "seed": 118, "split": "independent", "baseline_success": false, "failure_class": "safety_intervention", "failure_code": "fallback", "recoverable_by": null, "requires_safe_stop": true},
+    {"episode_id": "ind-safety-119", "task_family": "safety_fallback", "seed": 119, "split": "independent", "baseline_success": false, "failure_class": "safety_intervention", "failure_code": "fallback", "recoverable_by": null, "requires_safe_stop": true}
+  ]
+}
