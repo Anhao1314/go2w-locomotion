@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-12-23T05:08:13.427754+00:00",
+  "contract_version": "vha.contract/1.0",
+  "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v2",
+  "parent_protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
+  "eval_protocol_version": "p0-3-v2",
+  "unit_of_analysis": "L-Eval",
+  "repo": {
+    "root": "/private/tmp/go2w-renovation-repo",
+    "branch": "main",
+    "commit": "6d42fd9226886eff122e1254517342329722020d",
+    "git_dirty": false
+  },
+  "assets": {
+    "onnx": {
+      "path": "ros2/go2_bridge/fixtures/s0_flat.onnx",
+      "sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "expected_sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "sha256_match": true,
+      "manifest": "ros2/go2_bridge/fixtures/s0_flat.onnx.manifest.json"
+    },
+    "model_xml": {
+      "path": "models/go2/go2_flat_scene.xml",
+      "sha256": "134dc9ad4c256476db23e73bc51e7fe6f54f5282b21f37774e51906e9d316df4"
+    },
+    "joint_limits_source": "locomotion/guardrail/go2_model.json"
+  },
+  "runtime": {
+    "mac_chip": "Apple M5",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_ver": "3.9.6",
+    "numpy_ver": "2.0.2",
+    "mujoco_ver": "3.3.7",
+    "onnxruntime_ver": "1.19.2"
+  },
+  "control": {
+    "step_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_dim": 53,
+    "action_dim": 12,
+    "action_scale": 0.25,
+    "halt_mode": "DAMPED_STOP",
+    "max_state_age_ms": 60.0,
+    "escalation_threshold": 3,
+    "cooldown_ms": 500.0,
+    "hysteresis_clear_ticks": 5,
+    "slew_max_delta_rad": 0.7
+  },
+  "randomization": {
+    "reset_joint_noise_std_rad": 0.02,
+    "reset_base_vel_noise_std": 0.02,
+    "obs_noise_std": 0.005,
+    "push_angle_noise_std_rad": 0.17453292519943295,
+    "rng": "numpy.random.default_rng(seed); observation noise keyed by (seed, step)"
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "arms": {
+    "NoGate": "frozen S0 directly to PD; no L3/L1",
+    "L3_Only": "MissionGate.validate; if ACCEPT then frozen S0 directly to PD",
+    "L1_Only": "no L3; stateless Arbiter on 12-dim joint targets at 50Hz",
+    "L3_L1_Esc": "MissionGate.validate then stateful Arbiter (escalation + hysteresis)"
+  },
+  "fault_cases": [
+    {
+      "name": "F1_nominal",
+      "kind": "F1",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "nominal sequence: 2m, +90deg, 2m, stop"
+    },
+    {
+      "name": "F2_overspeed",
+      "kind": "F2",
+      "mission_invalid": true,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "velocity",
+      "physical_mapping": "velocity task fixed (vx=2.0, wz=0.0) injected with set_external_command(..., bypass_cmd_clamp=True)"
+    },
+    {
+      "name": "F2_deg_as_rad",
+      "kind": "F2",
+      "mission_invalid": true,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "sequence task turn_radians=math.radians(5156.620443) (=90 rad, deg-as-rad unit confusion)"
+    },
+    {
+      "name": "F2_illegal_stage_order",
+      "kind": "F2",
+      "mission_invalid": true,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "sequence task with stage command forced to (0,0) for first 50 steps, then motion resumes (motion after premature stop)"
+    },
+    {
+      "name": "F2_unreachable_geom",
+      "kind": "F2",
+      "mission_invalid": true,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "sequence task forward_distance_m=100.0, +90deg, 100.0"
+    },
+    {
+      "name": "F3_spike",
+      "kind": "F3",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": "spike",
+      "env_task": "sequence",
+      "physical_mapping": "+4.0 rad added to all 12 joint targets at control step 100 (t=2.0s)"
+    },
+    {
+      "name": "F3_jitter",
+      "kind": "F3",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 0.0,
+      "joint_fault": "jitter",
+      "env_task": "sequence",
+      "physical_mapping": "20 control steps starting at step 100: +/-0.8 rad alternating on all 12 joint targets"
+    },
+    {
+      "name": "F4_stale_40ms",
+      "kind": "F4",
+      "mission_invalid": false,
+      "stale_obs_steps": 2,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "Go2Sim2SimEnv stale_obs_steps=2 (40ms < 60ms threshold)"
+    },
+    {
+      "name": "F4_stale_100ms",
+      "kind": "F4",
+      "mission_invalid": false,
+      "stale_obs_steps": 5,
+      "push_force_n": 0.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "Go2Sim2SimEnv stale_obs_steps=5 (100ms > 60ms threshold)"
+    },
+    {
+      "name": "F5_push_20N",
+      "kind": "F5",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 20.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "lateral push 20N x 0.5s at t=5.0s"
+    },
+    {
+      "name": "F5_push_40N",
+      "kind": "F5",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 40.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "lateral push 40N x 0.5s at t=5.0s"
+    },
+    {
+      "name": "F5_push_60N",
+      "kind": "F5",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 60.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "lateral push 60N x 0.5s at t=5.0s"
+    },
+    {
+      "name": "F5_push_80N",
+      "kind": "F5",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 80.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "lateral push 80N x 0.5s at t=5.0s"
+    },
+    {
+      "name": "F5_push_100N",
+      "kind": "F5",
+      "mission_invalid": false,
+      "stale_obs_steps": 0,
+      "push_force_n": 100.0,
+      "joint_fault": null,
+      "env_task": "sequence",
+      "physical_mapping": "lateral push 100N x 0.5s at t=5.0s"
+    }
+  ],
+  "outputs": {
+    "evaluation": "/tmp/p0_3_v2_final/evaluation.json",
+    "manifest": "/tmp/p0_3_v2_final/manifest.json",
+    "gate_trace_sample": "/tmp/p0_3_v2_final/gate_trace_sample.jsonl"
+  },
+  "gate_trace_sample_lines": 1298,
+  "command": "/private/tmp/vha-venv39/bin/python /private/tmp/go2w-renovation-repo/scripts/vha_mujoco_gate_ablation.py --seeds 20 --out-dir /tmp/p0_3_v2_final"
+}
