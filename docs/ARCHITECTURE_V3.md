@@ -197,7 +197,9 @@ Proposal_l → Contract_l → Gate_l → Verdict_l → {Forward | Repair | Clamp
 
 证据 JSON 的 `summary` 必须自证身份：`git_commit`、`git_dirty`、`checkpoint_sha256`、`onnx_sha256`、`eval_seed_set`、`eval_protocol_version`、`unit_of_analysis`（当前证据 JSON 仅有自由文本 `label`，见审计 E3）。
 
-### 7.3 Evolution 平面（自进化 P0，2026-12-23 已实现）
+### 7.3 Evolution 平面（实验性 / future work；P0 仅 synthetic_mechanism_only）
+
+> 状态：Evolution P0 当前为**实验性/未来工作**，`rust/` 仅作为控制面与实验入口，不重定义 `vha.contract/1.0` 的核心契约对象；**no real baseline-vs-candidate yet**，不得作为机器人实验证据。
 
 自进化不是新的控制层，而是与 **Mission Gate** 分工的第四个证据闭环：
 

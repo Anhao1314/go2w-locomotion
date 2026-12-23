@@ -5,19 +5,43 @@
 
 from .arbiter import Arbiter
 from .contracts import (
+    CONTRACT_VERSION,
     ActionProposal,
     ArbitrationDecision,
+    CircleObstacle,
+    EscalationEvent,
+    GateVerdict,
+    GroundedPlan,
+    GroundedStep,
+    MissionConstraints,
+    MissionIR,
+    MissionStep,
+    Pose2D,
+    RectGeofence,
     RobotState,
     SafetyLimits,
     Trigger,
     Verdict,
 )
+from .mission_gate import MissionGate
 from .trace import TraceRecord, TraceRecorder
 
 __all__ = [
+    "CONTRACT_VERSION",
     "ActionProposal",
     "Arbiter",
     "ArbitrationDecision",
+    "CircleObstacle",
+    "EscalationEvent",
+    "GateVerdict",
+    "GroundedPlan",
+    "GroundedStep",
+    "MissionConstraints",
+    "MissionGate",
+    "MissionIR",
+    "MissionStep",
+    "Pose2D",
+    "RectGeofence",
     "RobotState",
     "SafetyLimits",
     "TraceRecord",

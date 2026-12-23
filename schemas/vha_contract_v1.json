@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://go2w.local/schemas/vha_contract_v1.json",
+  "title": "VHA Contract v1",
+  "description": "Single source of truth for VHA cross-layer contract objects. contract_version = vha.contract/1.0.",
+  "type": "object",
+  "required": ["contract_version"],
+  "properties": {
+    "contract_version": {"const": "vha.contract/1.0"}
+  },
+  "$defs": {
+    "Pose2D": {
+      "type": "object",
+      "required": ["x", "y", "yaw_deg"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "yaw_deg": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "RectGeofence": {
+      "type": "object",
+      "required": ["xmin", "xmax", "ymin", "ymax"],
+      "properties": {
+        "xmin": {"type": "number"},
+        "xmax": {"type": "number"},
+        "ymin": {"type": "number"},
+        "ymax": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "CircleObstacle": {
+      "type": "object",
+      "required": ["x", "y", "radius_m"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "radius_m": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "MissionStep": {
+      "type": "object",
+      "required": ["id", "skill"],
+      "properties": {
+        "id": {"type": "string"},
+        "skill": {
+          "enum": ["forward_distance", "turn_angle", "goto_waypoint", "wait", "stop"]
+        },
+        "distance_m": {"type": "number", "exclusiveMinimum": 0},
+        "angle_deg": {"type": "number"},
+        "target": {"$ref": "#/$defs/Pose2D"},
+        "duration_s": {"type": "number", "minimum": 0},
+        "vx_max_mps": {"type": "number", "exclusiveMinimum": 0},
+        "wz_max_degps": {"type": "number", "exclusiveMinimum": 0},
+        "tol_distance_m": {"type": "number", "minimum": 0},
+        "tol_angle_deg": {"type": "number", "minimum": 0},
+        "timeout_s": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "MissionConstraints": {
+      "type": "object",
+      "properties": {
+        "geofence": {"$ref": "#/$defs/RectGeofence"},
+        "obstacles": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/CircleObstacle"}
+        },
+        "max_total_distance_m": {"type": "number", "exclusiveMinimum": 0},
+        "max_duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "required_final_stop": {"type": "boolean"},
+        "allow_replan": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "MissionIR": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "mission_id",
+        "robot_id",
+        "frame",
+        "initial_pose",
+        "steps",
+        "constraints"
+      ],
+      "properties": {
+        "contract_version": {"const": "vha.contract/1.0"},
+        "mission_id": {"type": "string", "minLength": 1},
+        "robot_id": {"type": "string", "minLength": 1},
+        "frame": {"type": "string", "minLength": 1},
+        "initial_pose": {"$ref": "#/$defs/Pose2D"},
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/MissionStep"}
+        },
+        "constraints": {"$ref": "#/$defs/MissionConstraints"}
+      },
+      "additionalProperties": false
+    },
+    "GroundedStep": {
+      "type": "object",
+      "required": [
+        "index",
+        "source_id",
+        "skill",
+        "start_pose",
+        "end_pose",
+        "distance_m",
+        "angle_deg",
+        "duration_s"
+      ],
+      "properties": {
+        "index": {"type": "integer", "minimum": 0},
+        "source_id": {"type": "string"},
+        "skill": {"type": "string"},
+        "start_pose": {"$ref": "#/$defs/Pose2D"},
+        "end_pose": {"$ref": "#/$defs/Pose2D"},
+        "distance_m": {"type": "number", "minimum": 0},
+        "angle_deg": {"type": "number"},
+        "duration_s": {"type": "number", "minimum": 0},
+        "vx_used_mps": {"type": ["number", "null"]},
+        "wz_used_degps": {"type": ["number", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "GroundedPlan": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "mission_id",
+        "verdict",
+        "reason_codes",
+        "steps",
+        "total_distance_m",
+        "total_duration_s",
+        "end_pose"
+      ],
+      "properties": {
+        "contract_version": {"const": "vha.contract/1.0"},
+        "mission_id": {"type": "string", "minLength": 1},
+        "verdict": {"enum": ["ACCEPT", "REJECT"]},
+        "reason_codes": {"type": "array", "items": {"type": "string"}},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/GroundedStep"}},
+        "total_distance_m": {"type": "number", "minimum": 0},
+        "total_duration_s": {"type": "number", "minimum": 0},
+        "end_pose": {"$ref": "#/$defs/Pose2D"}
+      },
+      "additionalProperties": false
+    },
+    "ActionProposal": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {"type": "number"}
+        },
+        "source": {"type": "string"},
+        "step": {"type": "integer", "minimum": 0},
+        "assumptions": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "RobotState": {
+      "type": "object",
+      "required": ["joint_positions"],
+      "properties": {
+        "joint_positions": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {"type": "number"}
+        },
+        "base_roll_rad": {"type": "number"},
+        "base_pitch_rad": {"type": "number"},
+        "com_xy": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "support_polygon": {"type": ["array", "null"]},
+        "contact_forces": {"type": "array"},
+        "estimated_torques": {"type": "array", "items": {"type": "number"}},
+        "fall_detected": {"type": "boolean"},
+        "state_age_ms": {"type": "number", "minimum": 0},
+        "state_timestamp_ms": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "SafetyLimits": {
+      "type": "object",
+      "required": ["joint_lower", "joint_upper"],
+      "properties": {
+        "joint_lower": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"type": "number"}},
+        "joint_upper": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"type": "number"}},
+        "max_tilt_rad": {"type": "number", "exclusiveMinimum": 0},
+        "com_margin_m": {"type": "number", "minimum": 0},
+        "friction_mu": {"type": "number", "exclusiveMinimum": 0},
+        "torque_limits": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+        "fallback_action": {"type": ["array", "null"], "items": {"type": "number"}},
+        "max_state_age_ms": {"type": "number", "exclusiveMinimum": 0},
+        "clamp_max_delta_rad": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "halt_mode": {"enum": ["DAMPED_STOP", "HOLD_POSE"]},
+        "escalation_threshold": {"type": "integer", "minimum": 1},
+        "cooldown_ms": {"type": "number", "minimum": 0},
+        "hysteresis_clear_ticks": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "Trigger": {
+      "type": "object",
+      "required": ["code", "rule_id"],
+      "properties": {
+        "code": {"type": "string"},
+        "detail": {"type": "string"},
+        "rule_id": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "EscalationEvent": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_layer",
+        "rule_id",
+        "verdict",
+        "consecutive_count",
+        "state_age_ms",
+        "margin_snapshot",
+        "suggested_action",
+        "step"
+      ],
+      "properties": {
+        "contract_version": {"const": "vha.contract/1.0"},
+        "source_layer": {"type": "string"},
+        "rule_id": {"type": "string"},
+        "verdict": {"enum": ["ALLOW", "CLAMP", "FALLBACK", "HALT"]},
+        "consecutive_count": {"type": "integer", "minimum": 1},
+        "state_age_ms": {"type": "number", "minimum": 0},
+        "margin_snapshot": {
+          "type": "object",
+          "additionalProperties": {"type": "number"}
+        },
+        "suggested_action": {"type": "string"},
+        "step": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "GateVerdict": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "verdict",
+        "action_out",
+        "triggers",
+        "margins",
+        "rule_id",
+        "constraint_margin",
+        "state_age_ms",
+        "max_state_age_ms",
+        "consecutive_count",
+        "cooldown_ms",
+        "hysteresis_clear_ticks",
+        "escalation_flag"
+      ],
+      "properties": {
+        "contract_version": {"const": "vha.contract/1.0"},
+        "verdict": {"enum": ["ALLOW", "CLAMP", "FALLBACK", "HALT"]},
+        "action_out": {"type": ["array", "null"], "items": {"type": "number"}},
+        "triggers": {"type": "array", "items": {"$ref": "#/$defs/Trigger"}},
+        "margins": {"type": "object", "additionalProperties": {"type": "number"}},
+        "rule_id": {"type": "string"},
+        "constraint_margin": {"type": "number"},
+        "state_age_ms": {"type": "number", "minimum": 0},
+        "max_state_age_ms": {"type": "number", "exclusiveMinimum": 0},
+        "consecutive_count": {"type": "integer", "minimum": 0},
+        "cooldown_ms": {"type": "number", "minimum": 0},
+        "hysteresis_clear_ticks": {"type": "integer", "minimum": 0},
+        "escalation_flag": {"type": "boolean"},
+        "escalation_event": {"anyOf": [{"$ref": "#/$defs/EscalationEvent"}, {"type": "null"}]},
+        "can_dispatch": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "TraceRecord": {
+      "type": "object",
+      "required": [
+        "trace_id",
+        "step",
+        "layer",
+        "proposal_source",
+        "verdict",
+        "triggers",
+        "margins",
+        "action_out",
+        "contract_version",
+        "git_commit",
+        "git_dirty",
+        "onnx_sha256",
+        "eval_seed",
+        "eval_protocol_version",
+        "unit_of_analysis",
+        "state_age_ms",
+        "escalation_flag",
+        "rule_id"
+      ],
+      "properties": {
+        "trace_id": {"type": "string"},
+        "step": {"type": "integer", "minimum": 0},
+        "layer": {"type": "string"},
+        "proposal_source": {"type": "string"},
+        "verdict": {"type": "string"},
+        "triggers": {"type": "array", "items": {"type": "string"}},
+        "margins": {"type": "object", "additionalProperties": {"type": "number"}},
+        "action_out": {"type": ["array", "null"], "items": {"type": "number"}},
+        "contract_version": {"const": "vha.contract/1.0"},
+        "git_commit": {"type": "string"},
+        "git_dirty": {"type": "boolean"},
+        "onnx_sha256": {"type": "string"},
+        "eval_seed": {"type": ["integer", "null"]},
+        "eval_protocol_version": {"type": "string"},
+        "unit_of_analysis": {"type": "string"},
+        "state_age_ms": {"type": "number", "minimum": 0},
+        "escalation_flag": {"type": "boolean"},
+        "rule_id": {"type": "string"},
+        "escalation_event": {"type": ["object", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

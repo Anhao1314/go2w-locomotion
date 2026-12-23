@@ -14,11 +14,12 @@
 
 | 文件 | 内容 |
 |---|---|
-| `contracts.py` | `Verdict`、`Trigger`、`ActionProposal`、`RobotState`、`SafetyLimits`、`ArbitrationDecision` |
+| `contracts.py` | `Verdict`、`Trigger`、`EscalationEvent`、`ActionProposal`、`RobotState`、`SafetyLimits`、`GateVerdict`（`ArbitrationDecision`）、`MissionIR`/`GroundedPlan` |
 | `geometry.py` | 点到多边形的带符号距离（支撑多边形判定） |
 | `arbiter.py` | 确定性 `Arbiter.arbitrate(proposal, state)`：摔倒/姿态 → CoM/支撑 → 摩擦锥 → 力矩 → 关节夹紧 |
-| `trace.py` | `TraceRecorder`：把裁决记成 JSONL 可序列化的统一 Trace |
-| `tests/` | 23 个纯标准库单测（四态裁决、严重度、几何、Trace、确定性） |
+| `trace.py` | `TraceRecorder`：把裁决记成 JSONL 可序列化的统一 Trace（含 contract_version/git/onnx/seed 字段） |
+| `mission_gate.py` | 最小 L3 静态门：`MissionGate.validate(MissionIR) -> GroundedPlan`（仅 ACCEPT/REJECT） |
+| `tests/` | 纯标准库单测（四态裁决、严重度、几何、Trace、确定性；主仓另见 `tests/test_vha_contract_v1.py`） |
 
 ## 2. 快速开始
 
@@ -33,7 +34,7 @@ python3 -m vha_core
 ```text
 nominal      -> ALLOW    dispatch=True  triggers=()
 joint clamp  -> CLAMP    dispatch=True  triggers=('JOINT_LIMIT_CLAMP',)
-com outside  -> FALLBACK dispatch=False triggers=('COM_OUTSIDE_SUPPORT',)
+com outside  -> FALLBACK dispatch=True  triggers=('COM_OUTSIDE_SUPPORT',)
 tilt halt    -> HALT     dispatch=False triggers=('TILT_LIMIT',)
 ```
 
@@ -75,8 +76,11 @@ assert decision.action_out == (1.0,) + (0.0,) * 11
 7. 关节位置越界 → 夹紧到 `[lower, upper]` → `CLAMP`（`JOINT_LIMIT_CLAMP`）
 8. 否则 `ALLOW`
 
-`FALLBACK` 动作：优先 `SafetyLimits.fallback_action`，否则保持当前 `joint_positions`（参考语义）。
-`HALT`：`action_out=None`，`can_dispatch=False`。
+`FALLBACK` 动作：优先 `SafetyLimits.fallback_action`，否则保持当前 `joint_positions`（参考语义）；`can_dispatch=True`。
+`HALT`：`action_out=None`，`can_dispatch=False`；物理执行器必须使用锁定的 `halt_mode`（默认 `DAMPED_STOP`，可选 `HOLD_POSE`，禁止 `ZERO_TORQUE`）。
+
+新鲜度：`RobotState.state_age_ms > SafetyLimits.max_state_age_ms` 时跳过 CLAMP，直接 `HALT`（`STATE_STALE`）。
+连续严重度 >= CLAMP 达到 `escalation_threshold` 且不在 `cooldown_ms` 内时发出 `EscalationEvent`；`FALLBACK` 需连续 `hysteresis_clear_ticks` 个干净 tick 才降级。
 
 ## 5. 与主仓的关系
 

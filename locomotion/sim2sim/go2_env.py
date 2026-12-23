@@ -46,6 +46,7 @@ DECIMATION = 4
 STEP_DT = PHYS_DT * DECIMATION  # 0.02 s -> 50 Hz control
 PD_STIFFNESS = 25.0
 PD_DAMPING = 0.5
+HALT_RAMP_TICKS = 5  # DAMPED_STOP: ramp target to DEFAULT_JOINT_POS_ISAAC over 5 ticks
 TAU_STALL = 23.5
 QD_MAX = 30.0
 TAU_CONT = 23.5
@@ -148,9 +149,28 @@ class Go2Sim2SimEnv:
         friction_scale: float = 1.0,
         friction_step_s: float | None = None,
         sequence_geometry: tuple[float, float] | None = None,
+        halt_mode: str = "DAMPED_STOP",
+        stale_obs_steps: int = 0,
+        bypass_cmd_clamp: bool = False,
     ) -> None:
         if task not in ("velocity", "sequence"):
             raise ValueError(f"unknown task {task!r}")
+        if halt_mode not in ("DAMPED_STOP", "HOLD_POSE"):
+            raise ValueError(
+                "halt_mode must be 'DAMPED_STOP' or 'HOLD_POSE' "
+                "(ZERO_TORQUE is forbidden as a safety stop)"
+            )
+        if int(stale_obs_steps) < 0:
+            raise ValueError("stale_obs_steps must be >= 0")
+        self.halt_mode = halt_mode
+        self.stale_obs_steps = int(stale_obs_steps)
+        self.bypass_cmd_clamp = bool(bypass_cmd_clamp)
+        self._obs_history: list[tuple[np.ndarray, int]] = []
+        self._obs_age_steps = 0
+        self._halt_active = False
+        self._halt_ticks = 0
+        self._halt_start: np.ndarray | None = None
+        self._hold_target: np.ndarray | None = None
         self.task = task
         self.model_path = pathlib.Path(model_path or DEFAULT_MODEL_PATH)
         self.episode_steps = (
@@ -295,7 +315,7 @@ class Go2Sim2SimEnv:
         velocities = self.data.qvel[self.isaac_dof_adr]
         return positions, velocities
 
-    def _observation(self) -> np.ndarray:
+    def _observation_raw(self) -> np.ndarray:
         linear, angular = self._base_velocities_body_frame()
         rotation = self.data.xmat[self._base_body_id].reshape(3, 3)
         projected_gravity = rotation.T @ np.array([0.0, 0.0, -1.0])
@@ -329,10 +349,43 @@ class Go2Sim2SimEnv:
             ]
         )
 
+    # --- observation freshness wrapper --------------------------------------
+    def _record_observation(self) -> None:
+        obs = self._observation_raw()
+        self._obs_history.append((obs.copy(), self._step_count))
+        max_len = self.stale_obs_steps + 1
+        if len(self._obs_history) > max_len:
+            del self._obs_history[: len(self._obs_history) - max_len]
+
+    def _delayed_observation(self) -> np.ndarray:
+        if self.stale_obs_steps <= 0:
+            self._obs_age_steps = 0
+            return self._observation_raw()
+        if not self._obs_history:
+            self._record_observation()
+        if len(self._obs_history) <= self.stale_obs_steps:
+            obs, obs_step = self._obs_history[0]
+        else:
+            obs, obs_step = self._obs_history[-1 - self.stale_obs_steps]
+        self._obs_age_steps = max(0, self._step_count - obs_step)
+        return obs.copy()
+
+    @property
+    def obs_age_ms(self) -> float:
+        """Age (ms) of the observation most recently returned by observation()."""
+        return float(self._obs_age_steps) * STEP_DT * 1000.0
+
+    def observation(self) -> np.ndarray:
+        return self._delayed_observation()
+
     # --- actuation -----------------------------------------------------------
-    def _apply_action(self, raw_action: np.ndarray) -> None:
+    def _apply_joint_target(self, joint_target: np.ndarray) -> None:
         """PD + DC saturation for ``decimation`` physics steps at 200 Hz."""
-        joint_target = DEFAULT_JOINT_POS_ISAAC + ACTION_SCALE * raw_action
+        joint_target = np.asarray(joint_target, dtype=np.float64).ravel()
+        if joint_target.shape != (NUM_JOINTS,):
+            raise ValueError(
+                f"expected joint_target shape ({NUM_JOINTS},), got {joint_target.shape}"
+            )
         tau_isaac = np.zeros(NUM_JOINTS)
         for _ in range(DECIMATION):
             joint_pos, joint_vel = self._joint_state_isaac_order()
@@ -341,6 +394,28 @@ class Go2Sim2SimEnv:
                 tau_isaac[i] = dc_motor_saturation(tau_desired, joint_vel[i])
             self.data.ctrl[self._act_id_isaac] = tau_isaac
             mujoco.mj_step(self.model, self.data)
+
+    def _apply_action(self, raw_action: np.ndarray) -> None:
+        """S0 raw action -> joint target -> PD + DC saturation."""
+        joint_target = DEFAULT_JOINT_POS_ISAAC + ACTION_SCALE * raw_action
+        self._apply_joint_target(joint_target)
+
+    def _apply_halt_mode(self) -> None:
+        """Physical HALT action: DAMPED_STOP or HOLD_POSE (never zero torque)."""
+        joint_pos, _ = self._joint_state_isaac_order()
+        if not self._halt_active:
+            self._halt_active = True
+            self._halt_ticks = 0
+            self._halt_start = joint_pos.copy()
+            self._hold_target = joint_pos.copy()
+        self._halt_ticks += 1
+        if self.halt_mode == "HOLD_POSE":
+            target = self._hold_target  # type: ignore[assignment]
+        else:
+            assert self._halt_start is not None
+            alpha = min(1.0, float(self._halt_ticks) / float(HALT_RAMP_TICKS))
+            target = self._halt_start + alpha * (DEFAULT_JOINT_POS_ISAAC - self._halt_start)
+        self._apply_joint_target(target)
 
     def _base_contact_force(self) -> float:
         """Net contact-force magnitude on the base body (Isaac base_contact)."""
@@ -356,20 +431,28 @@ class Go2Sim2SimEnv:
         return total
 
     # --- commands ------------------------------------------------------------
-    def set_external_command(self, vx: float, wz: float) -> None:
+    def set_external_command(
+        self, vx: float, wz: float, *, bypass_cmd_clamp: bool | None = None
+    ) -> None:
         """Inject a live (vx, wz) command (ROS2 bridge /cmd_vel entry point).
 
-        Clamped to the frozen command ranges and consumed at the next reset or
+        Clamped to the frozen command ranges unless ``bypass_cmd_clamp`` is set
+        (fault-injection hook F2 overspeed) and consumed at the next reset or
         resample boundary — and by the 50 Hz node loop via re-invoking this
         setter each control step.  ``None``-clearing is not needed: callers
         pass the zero command for "stop".  With no external command set the
         env keeps its seeded sampled stream and full determinism.
         """
-        vx_clamped = max(COMMAND_RANGE_VX[0], min(COMMAND_RANGE_VX[1], float(vx)))
-        wz_clamped = max(COMMAND_RANGE_WZ[0], min(COMMAND_RANGE_WZ[1], float(wz)))
-        self._external_command = (vx_clamped, wz_clamped)
+        if bypass_cmd_clamp is None:
+            bypass_cmd_clamp = self.bypass_cmd_clamp
+        if bypass_cmd_clamp:
+            vx_out, wz_out = float(vx), float(wz)
+        else:
+            vx_out = max(COMMAND_RANGE_VX[0], min(COMMAND_RANGE_VX[1], float(vx)))
+            wz_out = max(COMMAND_RANGE_WZ[0], min(COMMAND_RANGE_WZ[1], float(wz)))
+        self._external_command = (vx_out, wz_out)
         # live sources act immediately, not only at resample boundaries
-        self._command[:] = (vx_clamped, 0.0, wz_clamped)
+        self._command[:] = (vx_out, 0.0, wz_out)
 
     def _sample_velocity_command(self) -> None:
         if self._external_command is not None:
@@ -395,6 +478,10 @@ class Go2Sim2SimEnv:
         self._episode_over = False
         self._fell = False
         self._last_action = np.zeros(NUM_JOINTS)
+        self._halt_active = False
+        self._halt_ticks = 0
+        self._halt_start = None
+        self._hold_target = None
 
         x = self._rng.uniform(-RESET_RANGE_XY, RESET_RANGE_XY)
         y = self._rng.uniform(-RESET_RANGE_XY, RESET_RANGE_XY)
@@ -419,16 +506,12 @@ class Go2Sim2SimEnv:
         self._stage.reset(x, y, heading)
         # one update pass so the first observation is well-defined
         self._stage_update = self._stage.update(x, y, heading, 0.0)
-        return self._observation()
+        self._obs_history = []
+        self._obs_age_steps = 0
+        self._record_observation()
+        return self._delayed_observation()
 
-    def step(self, raw_action: np.ndarray) -> None:
-        """Apply one control step; the caller reads state via properties."""
-        if self._episode_over:
-            raise RuntimeError("episode is over; call reset() first")
-        raw_action = np.asarray(raw_action, dtype=np.float64).ravel()
-        if raw_action.shape != (NUM_JOINTS,):
-            raise ValueError(f"expected action shape ({NUM_JOINTS},), got {raw_action.shape}")
-        self._last_action = raw_action.copy()
+    def _apply_push_if_active(self) -> None:
         # S2 lateral push (protocol §4): world-frame force on the base during
         # the window; direction = perpendicular to the CURRENT heading
         if (self.push_force_n != 0.0
@@ -439,12 +522,14 @@ class Go2Sim2SimEnv:
             self.data.xfrc_applied[self._base_body_id, :3] = lateral * self.push_force_n
         elif self.push_force_n != 0.0:
             self.data.xfrc_applied[self._base_body_id] = 0.0
-        self._apply_action(raw_action)
+
+    def _apply_friction_step_if_due(self) -> None:
         if (self.friction_step is not None and self._step_count == self.friction_step
                 and self._foot_geoms):
             for g, base in zip(self._foot_geoms, self._foot_friction_base):
                 self.model.geom_friction[g, 0] = base * self.friction_scale
 
+    def _finish_step(self) -> None:
         self._step_count += 1
 
         if self.task == "velocity" and self._step_count % COMMAND_RESAMPLE_STEPS == 0:
@@ -466,6 +551,66 @@ class Go2Sim2SimEnv:
             self._episode_over = True
         elif self._step_count >= self.episode_steps:
             self._episode_over = True
+        self._record_observation()
+
+    def step(self, raw_action: np.ndarray) -> None:
+        """Apply one control step; the caller reads state via properties."""
+        if self._episode_over:
+            raise RuntimeError("episode is over; call reset() first")
+        raw_action = np.asarray(raw_action, dtype=np.float64).ravel()
+        if raw_action.shape != (NUM_JOINTS,):
+            raise ValueError(f"expected action shape ({NUM_JOINTS},), got {raw_action.shape}")
+        self._last_action = raw_action.copy()
+        self._halt_active = False
+        self._halt_ticks = 0
+        self._halt_start = None
+        self._hold_target = None
+        self._apply_push_if_active()
+        self._apply_action(raw_action)
+        self._apply_friction_step_if_due()
+        self._finish_step()
+
+    def step_joint_target(
+        self, joint_target: np.ndarray, *, last_action: np.ndarray | None = None
+    ) -> None:
+        """L1 insertion hook: apply a gated 12-dim joint target directly.
+
+        This is the Scheme-A insertion point (S0 raw output -> L1 gate ->
+        joint_target -> PD torque).  ``last_action`` is the S0 raw action kept
+        for the next observation (if omitted it is reconstructed from target).
+        """
+        if self._episode_over:
+            raise RuntimeError("episode is over; call reset() first")
+        target = np.asarray(joint_target, dtype=np.float64).ravel()
+        if target.shape != (NUM_JOINTS,):
+            raise ValueError(
+                f"expected joint_target shape ({NUM_JOINTS},), got {target.shape}"
+            )
+        if last_action is None:
+            self._last_action = (target - DEFAULT_JOINT_POS_ISAAC) / ACTION_SCALE
+        else:
+            raw = np.asarray(last_action, dtype=np.float64).ravel()
+            if raw.shape != (NUM_JOINTS,):
+                raise ValueError(f"expected last_action shape ({NUM_JOINTS},), got {raw.shape}")
+            self._last_action = raw.copy()
+        self._apply_push_if_active()
+        self._halt_active = False
+        self._halt_ticks = 0
+        self._halt_start = None
+        self._hold_target = None
+        self._apply_joint_target(target)
+        self._apply_friction_step_if_due()
+        self._finish_step()
+
+    def halt_step(self) -> None:
+        """Apply one control step using the physical HALT mode (no policy action)."""
+        if self._episode_over:
+            raise RuntimeError("episode is over; call reset() first")
+        self._last_action = np.zeros(NUM_JOINTS)
+        self._apply_push_if_active()
+        self._apply_halt_mode()
+        self._apply_friction_step_if_due()
+        self._finish_step()
 
     # --- introspection --------------------------------------------------------
     @property
@@ -498,9 +643,6 @@ class Go2Sim2SimEnv:
             return self._command.copy()
         assert self._stage_update is not None
         return np.array(self._stage_update.command)
-
-    def observation(self) -> np.ndarray:
-        return self._observation()
 
 
 @dataclass(frozen=True)

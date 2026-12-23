@@ -58,7 +58,7 @@ class ArbiterTests(unittest.TestCase):
         state = make_state(com_xy=(0.6, 0.0), support_polygon=POLYGON)
         d = self.arbiter.arbitrate(ActionProposal((0.0,) * 12, "test"), state)
         self.assertIs(d.verdict, Verdict.FALLBACK)
-        self.assertFalse(d.can_dispatch)
+        self.assertTrue(d.can_dispatch)
         self.assertEqual(d.action_out, (0.2,) * 12)
         self.assertIn("COM_OUTSIDE_SUPPORT", d.trigger_codes())
         self.assertLess(d.margins["com_support_distance_m"], 0.0)

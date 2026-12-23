@@ -23,7 +23,7 @@
 | **Go2W Phase-1** | 冻结历史实验，不作为当前主线。 |
 | **VLA（独立线）** | SmolVLA/LIBERO 探索，含负结果与测量波动（权威 50/100=0.50）；**不作为 Go2 毕设成果**。 |
 | **证据面工具** | `go2w_paired_stats.py` 已入库 `scripts/`（纯标准库，`--selftest` 通过）；`vha_core` Trace JSONL 已入库；`legged-eval-rigor` v0.1.0 在本地未合并。 |
-| **自进化 P0（Evolution 平面）** | ✅ 已入库 `docs/EVOLUTION_P0.md` + `rust/`（`vha-registry` + `vha-evolve`）：E0 记忆/E1 策略候选、失败聚类、Evolution Gate、审批/回滚；Rust 18 tests + Python 5 tests 通过；**仅在合成 reference fixture 上跑通机制，未接 MuJoCo/Isaac，也未让运行时消费 active artifact**。 |
+| **自进化 P0（Evolution 平面）** | ✅ 已入库 `docs/EVOLUTION_P0.md` + `rust/`（`vha-registry` + `vha-evolve`）：E0 记忆/E1 策略候选、失败聚类、Evolution Gate、审批/回滚；Rust 18 tests + Python 5 tests 通过；**仅在合成 reference fixture 上跑通机制，no real baseline-vs-candidate run yet；未接 MuJoCo/Isaac，也未让运行时消费 active artifact**。 |
 
 ## 当前优先事项（按 P0→P2）
 

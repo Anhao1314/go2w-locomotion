@@ -1,6 +1,6 @@
 # 自进化 P0：E0 记忆 + E1 策略最小闭环
 
-> 状态：**P0 已实现并入库 `main`**（2026-12-23）。
+> 状态：**P0 已实现并入库 `main`**（2026-12-23）；**synthetic_mechanism_only; no real baseline-vs-candidate yet**（仅在合成 reference fixture 上验证机制，尚未接真实 MuJoCo/Isaac 对照）。
 > 入口：[`rust/`](../rust/README.md) · [`rust/crates/vha-registry`](../rust/crates/vha-registry/src/lib.rs) · [`rust/crates/vha-evolve`](../rust/crates/vha-evolve/src/lib.rs) · [`scripts/vha_evolve_reference_eval.py`](../scripts/vha_evolve_reference_eval.py) · [`scripts/vha_evolve_adapter.py`](../scripts/vha_evolve_adapter.py)
 > 架构背景：[ARCHITECTURE_V3](ARCHITECTURE_V3.md)（VHA，工作名）。
 
@@ -214,7 +214,7 @@ python3 scripts/vha_evolve_adapter.py \
 | --- | --- |
 | `cargo test --workspace` | **18 passed**（`vha-registry` 2 单测 + 5 集成；`vha-evolve` 11 单测） |
 | `python3 -m unittest tests.test_vha_evolve_tools` | **5 passed** |
-| reference fixture 闭环 | 4 clusters → 5 candidates（4 E0 + 1 E1）→ 20 independent units → candidate 15/20 vs baseline 0/20 → `promote` |
+| reference fixture 闭环（**synthetic_mechanism_only; no real baseline-vs-candidate yet**） | 4 clusters → 5 candidates（4 E0 + 1 E1）→ 20 independent units → candidate 15/20 vs baseline 0/20 → `promote` |
 | 第二次提案（追加 `planning` 规则） | parent 指向上一个 active artifact；`promote` 后 `rollback` 恢复上一个 active |
 | 真实证据 adapter | `sequence_single` / `s2_disturbance` 各 20 failures 聚类成功 |
 | 安全边界 | `risk_tier=2` 未审批 `promote` 被 registry 拒绝；`rejected` artifact 不可直接 `promote` |

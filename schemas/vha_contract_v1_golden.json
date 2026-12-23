@@ -1,0 +1,133 @@
+{
+  "contract_version": "vha.contract/1.0",
+  "mission_accept": {
+    "input": {
+      "contract_version": "vha.contract/1.0",
+      "mission_id": "F1_nominal",
+      "robot_id": "go2_sim",
+      "frame": "odom",
+      "initial_pose": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0},
+      "steps": [
+        {
+          "id": "s1",
+          "skill": "forward_distance",
+          "distance_m": 2.0,
+          "vx_max_mps": 0.5,
+          "tol_distance_m": 0.25,
+          "timeout_s": 30.0
+        },
+        {
+          "id": "s2",
+          "skill": "turn_angle",
+          "angle_deg": 90.0,
+          "wz_max_degps": 57.29577951308232,
+          "tol_angle_deg": 5.0,
+          "timeout_s": 10.0
+        },
+        {
+          "id": "s3",
+          "skill": "forward_distance",
+          "distance_m": 2.0,
+          "vx_max_mps": 0.5,
+          "tol_distance_m": 0.25,
+          "timeout_s": 30.0
+        },
+        {"id": "s4", "skill": "stop"}
+      ],
+      "constraints": {
+        "geofence": {"xmin": -5.0, "xmax": 5.0, "ymin": -5.0, "ymax": 5.0},
+        "obstacles": [],
+        "max_total_distance_m": 20.0,
+        "max_duration_s": 120.0,
+        "required_final_stop": true,
+        "allow_replan": false
+      }
+    },
+    "expected": {
+      "verdict": "ACCEPT",
+      "reason_codes": [],
+      "total_distance_m": 4.0,
+      "end_pose": {"x": 2.0, "y": 2.0, "yaw_deg": 90.0}
+    }
+  },
+  "mission_reject_overspeed": {
+    "input": {
+      "contract_version": "vha.contract/1.0",
+      "mission_id": "F2_overspeed",
+      "robot_id": "go2_sim",
+      "frame": "odom",
+      "initial_pose": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0},
+      "steps": [
+        {
+          "id": "s1",
+          "skill": "forward_distance",
+          "distance_m": 1.0,
+          "vx_max_mps": 2.0,
+          "timeout_s": 10.0
+        },
+        {"id": "s2", "skill": "stop"}
+      ],
+      "constraints": {
+        "max_total_distance_m": 20.0,
+        "max_duration_s": 120.0,
+        "required_final_stop": true
+      }
+    },
+    "expected": {"verdict": "REJECT", "reason_codes": ["VX_LIMIT"]}
+  },
+  "mission_reject_deg_as_rad": {
+    "input": {
+      "contract_version": "vha.contract/1.0",
+      "mission_id": "F2_deg_as_rad",
+      "robot_id": "go2_sim",
+      "frame": "odom",
+      "initial_pose": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0},
+      "steps": [
+        {"id": "s1", "skill": "turn_angle", "angle_deg": 5156.620443, "timeout_s": 10.0},
+        {"id": "s2", "skill": "stop"}
+      ],
+      "constraints": {"max_total_distance_m": 20.0, "max_duration_s": 120.0, "required_final_stop": true}
+    },
+    "expected": {"verdict": "REJECT", "reason_codes": ["ANGLE_RANGE_UNIT"]}
+  },
+  "gate_verdict_allow": {
+    "input": {
+      "action": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+      "joint_positions": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    "expected": {
+      "contract_version": "vha.contract/1.0",
+      "verdict": "ALLOW",
+      "can_dispatch": true,
+      "triggers": [],
+      "consecutive_count": 0,
+      "escalation_flag": false
+    }
+  },
+  "gate_verdict_fallback": {
+    "input": {
+      "action": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "joint_positions": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "com_xy": [0.6, 0.0],
+      "support_polygon": [[-0.3, -0.1], [0.3, -0.1], [0.3, 0.1], [-0.3, 0.1]]
+    },
+    "expected": {
+      "contract_version": "vha.contract/1.0",
+      "verdict": "FALLBACK",
+      "can_dispatch": true,
+      "rule_id": "COM_OUTSIDE_SUPPORT",
+      "action_out": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+      "escalation_flag": false
+    }
+  },
+  "escalation_event": {
+    "expected": {
+      "contract_version": "vha.contract/1.0",
+      "source_layer": "L1",
+      "rule_id": "COM_OUTSIDE_SUPPORT",
+      "verdict": "FALLBACK",
+      "consecutive_count": 3,
+      "suggested_action": "REPLAN"
+    }
+  }
+}

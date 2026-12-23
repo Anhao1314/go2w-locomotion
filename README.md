@@ -25,7 +25,7 @@
 - **一次对自身评测的统计审计**：20 个冻结评估回合在当前确定性协议下近似同一局部轨迹的刚体变换重放（**行为层有效样本量 n_eff ≈ 1**）；独立组 Fisher 双侧 $p≈0.0476$，而按配对种子的精确 McNemar $p=0.125$。**评估回合数不等于独立训练种子数**，引用本仓数字时须同时阅读[统计审计](docs/STATISTICAL_AUDIT_2026-12.md)与[证据审查](docs/THESIS_EVIDENCE_REVIEW.md)。
 - **一条可复现的 Sim-to-Sim 与证据链**：Isaac Lab 训练的策略经 ONNX **零策略改动**迁移到 MuJoCo 3.11；关键结论均落 `reports/evidence/` 原始 JSON，实验协议于 2026-10-22 冻结（[EXPERIMENT_DESIGN](docs/EXPERIMENT_DESIGN.md)），并通过 ROS 2 DDS 仿真闭环探针。
 
-> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；架构主线已收敛为 [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md)，L1 动作仲裁门有仓内 [`vha_core`](vha_core/README.md) Python 参考实现（23 单测通过，未接闭环），统计复核脚本 [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 已入库并进 CI；**自进化 P0**（[`vha-registry` + `vha-evolve`](docs/EVOLUTION_P0.md)，E0 记忆 + E1 策略 + Evolution Gate + 回滚）已入库并通过合成 reference fixture 闭环（**不是机器人实验证据**，尚未接真实仿真）；高层任务门 `vhln-core` 与 `legged-eval-rigor` 仍是**独立培育原型，尚未并入本仓**。详见 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
+> **当前成熟度一句话**：S2/S1/S0 分层运动栈、归因消融、Sim-to-Sim 与证据束已在 `main` 可核查；架构主线已收敛为 [ARCHITECTURE_V3](docs/ARCHITECTURE_V3.md) + [ADR-004](docs/decisions/ADR-004-contract-gated-verifiable-hierarchy.md)，L1 动作仲裁门有仓内 [`vha_core`](vha_core/README.md) Python 参考实现与 `vha.contract/1.0` 契约，统计复核脚本 [`scripts/go2w_paired_stats.py`](scripts/go2w_paired_stats.py) 已入库并进 CI；自进化 P0 仅作为**实验性控制面/future work**（合成 fixture 机制验证，**不是机器人实验证据**）；高层任务门 `vhln-core` 与 `legged-eval-rigor` 仍是**独立培育原型，尚未并入本仓**。详见 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。
 
 ---
 
