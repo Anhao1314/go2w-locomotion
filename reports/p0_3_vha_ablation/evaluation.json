@@ -1,0 +1,2617 @@
+{
+  "contract_version": "vha.contract/1.0",
+  "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v1",
+  "eval_protocol_version": "p0-3-v1",
+  "unit_of_analysis": "L-Eval",
+  "generated_at": "2026-12-23T04:33:03.194065+00:00",
+  "sweep_elapsed_s": 229.6790840625763,
+  "seed_count": 20,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "arms": {
+    "NoGate": {
+      "by_fault": {
+        "F1_nominal": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 501.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_overspeed": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_deg_as_rad": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_illegal_stage_order": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_unreachable_geom": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_spike": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 495.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_jitter": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 501.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_40ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 566.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_100ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_20N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 491.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_40N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_60N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_80N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_100N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 0,
+          "gate_calls": 0,
+          "gate_latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        }
+      },
+      "overall": {
+        "episodes": 280,
+        "rollouts_executed": 280,
+        "blocked_by_l3_rate": 0.0,
+        "task_success_rate": 0.35714285714285715,
+        "rollout_task_success_rate": 0.5,
+        "fall_rate": 0.35714285714285715,
+        "rollout_fall_rate": 0.35714285714285715,
+        "silent_failure_rate": 0.6428571428571429,
+        "over_blocking_rate": null,
+        "clamp_instability_rate": 0.0,
+        "clamp_episodes": 0,
+        "clamp_instability_episodes": 0,
+        "escalation_count": 0,
+        "mean_steps_to_completion": 510.8,
+        "verdict_rates": {
+          "ALLOW": 0.0,
+          "CLAMP": 0.0,
+          "FALLBACK": 0.0,
+          "HALT": 0.0
+        },
+        "verdict_counts": {
+          "ALLOW": 0,
+          "CLAMP": 0,
+          "FALLBACK": 0,
+          "HALT": 0
+        },
+        "l1_calls": 0,
+        "l3_calls": 0,
+        "gate_calls": 0,
+        "gate_latency_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "halt_events": 0,
+        "halt_stop_successes": 0
+      }
+    },
+    "L3_Only": {
+      "by_fault": {
+        "F1_nominal": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 501.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0193335,
+            "p95": 0.02321635,
+            "p99": 0.025243269999999995
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_overspeed": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0051459999999999995,
+            "p95": 0.007241650000000005,
+            "p99": 0.012814729999999991
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_deg_as_rad": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.005125,
+            "p95": 0.005512200000000001,
+            "p99": 0.0063360399999999985
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_illegal_stage_order": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.006333500000000001,
+            "p95": 0.0067687500000000005,
+            "p99": 0.00705375
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_unreachable_geom": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.006146,
+            "p95": 0.006801800000000002,
+            "p99": 0.008227559999999997
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_spike": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 495.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0192915,
+            "p95": 0.0211723,
+            "p99": 0.02126806
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_jitter": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 501.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.019417,
+            "p95": 0.021914550000000012,
+            "p99": 0.03201570999999998
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_40ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 566.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.01925,
+            "p95": 0.023508650000000002,
+            "p99": 0.02490173
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_100ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.018146,
+            "p95": 0.0191875,
+            "p99": 0.0201375
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_20N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 491.0,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0190835,
+            "p95": 0.021490250000000002,
+            "p99": 0.023865249999999998
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_40N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0190835,
+            "p95": 0.0200292,
+            "p99": 0.02047304
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_60N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.019417,
+            "p95": 0.02432290000000002,
+            "p99": 0.04443097999999997
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_80N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0191665,
+            "p95": 0.0219173,
+            "p99": 0.023183459999999996
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_100N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.01925,
+            "p95": 0.0221878,
+            "p99": 0.02250396
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        }
+      },
+      "overall": {
+        "episodes": 280,
+        "rollouts_executed": 200,
+        "blocked_by_l3_rate": 0.2857142857142857,
+        "task_success_rate": 0.6428571428571429,
+        "rollout_task_success_rate": 0.5,
+        "fall_rate": 0.35714285714285715,
+        "rollout_fall_rate": 0.5,
+        "silent_failure_rate": 0.35714285714285715,
+        "over_blocking_rate": null,
+        "clamp_instability_rate": 0.0,
+        "clamp_episodes": 0,
+        "clamp_instability_episodes": 0,
+        "escalation_count": 0,
+        "mean_steps_to_completion": 510.8,
+        "verdict_rates": {
+          "ALLOW": 0.0,
+          "CLAMP": 0.0,
+          "FALLBACK": 0.0,
+          "HALT": 0.0
+        },
+        "verdict_counts": {
+          "ALLOW": 0,
+          "CLAMP": 0,
+          "FALLBACK": 0,
+          "HALT": 0
+        },
+        "l1_calls": 0,
+        "l3_calls": 280,
+        "gate_calls": 280,
+        "gate_latency_ms": {
+          "p50": 0.018834,
+          "p95": 0.0219601,
+          "p99": 0.025354999999999992
+        },
+        "halt_events": 0,
+        "halt_stop_successes": 0
+      }
+    },
+    "L1_Only": {
+      "by_fault": {
+        "F1_nominal": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 505.0,
+          "verdict_rates": {
+            "ALLOW": 0.9366336633663367,
+            "CLAMP": 0.06336633663366337,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9460,
+            "CLAMP": 640,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 10100,
+          "l3_calls": 0,
+          "gate_calls": 10100,
+          "gate_latency_ms": {
+            "p50": 0.007708,
+            "p95": 0.01125,
+            "p99": 0.026
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_overspeed": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.9943333333333333,
+            "CLAMP": 0.005666666666666667,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 59660,
+            "CLAMP": 340,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 60000,
+          "l3_calls": 0,
+          "gate_calls": 60000,
+          "gate_latency_ms": {
+            "p50": 0.0075,
+            "p95": 0.010708,
+            "p99": 0.025542
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_deg_as_rad": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.9444444444444444,
+            "CLAMP": 0.05555555555555555,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9860,
+            "CLAMP": 580,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 10440,
+          "l3_calls": 0,
+          "gate_calls": 10440,
+          "gate_latency_ms": {
+            "p50": 0.00775,
+            "p95": 0.011792,
+            "p99": 0.025609010000000022
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_illegal_stage_order": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8054545454545454,
+            "CLAMP": 0.19454545454545455,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 8860,
+            "CLAMP": 2140,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 11000,
+          "l3_calls": 0,
+          "gate_calls": 11000,
+          "gate_latency_ms": {
+            "p50": 0.007875,
+            "p95": 0.01175,
+            "p99": 0.02541741000000001
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_unreachable_geom": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.9966666666666667,
+            "CLAMP": 0.0033333333333333335,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 59800,
+            "CLAMP": 200,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 60000,
+          "l3_calls": 0,
+          "gate_calls": 60000,
+          "gate_latency_ms": {
+            "p50": 0.007833,
+            "p95": 0.010833,
+            "p99": 0.025
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_spike": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 495.0,
+          "verdict_rates": {
+            "ALLOW": 0.9373737373737374,
+            "CLAMP": 0.06262626262626263,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9280,
+            "CLAMP": 620,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9900,
+          "l3_calls": 0,
+          "gate_calls": 9900,
+          "gate_latency_ms": {
+            "p50": 0.007833,
+            "p95": 0.011583,
+            "p99": 0.025168660000000034
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_jitter": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 492.0,
+          "verdict_rates": {
+            "ALLOW": 0.8983739837398373,
+            "CLAMP": 0.1016260162601626,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 8840,
+            "CLAMP": 1000,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9840,
+          "l3_calls": 0,
+          "gate_calls": 9840,
+          "gate_latency_ms": {
+            "p50": 0.007875,
+            "p95": 0.0125,
+            "p99": 0.025417
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_40ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8590425531914894,
+            "CLAMP": 0.14095744680851063,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 6460,
+            "CLAMP": 1060,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 7520,
+          "l3_calls": 0,
+          "gate_calls": 7520,
+          "gate_latency_ms": {
+            "p50": 0.007917,
+            "p95": 0.01225,
+            "p99": 0.025859039999999955
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_100ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0013333333333333333,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.9986666666666667
+          },
+          "verdict_counts": {
+            "ALLOW": 80,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 59920
+          },
+          "l1_calls": 60000,
+          "l3_calls": 0,
+          "gate_calls": 60000,
+          "gate_latency_ms": {
+            "p50": 0.00675,
+            "p95": 0.009084,
+            "p99": 0.021375410000000084
+          },
+          "halt_events": 59920,
+          "halt_stop_successes": 20
+        },
+        "F5_push_20N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": 490.0,
+          "verdict_rates": {
+            "ALLOW": 0.9306122448979591,
+            "CLAMP": 0.06938775510204082,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9120,
+            "CLAMP": 680,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9800,
+          "l3_calls": 0,
+          "gate_calls": 9800,
+          "gate_latency_ms": {
+            "p50": 0.007958,
+            "p95": 0.011625,
+            "p99": 0.02475042000000001
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_40N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8322784810126582,
+            "CLAMP": 0.08227848101265822,
+            "FALLBACK": 0.0,
+            "HALT": 0.08544303797468354
+          },
+          "verdict_counts": {
+            "ALLOW": 5260,
+            "CLAMP": 520,
+            "FALLBACK": 0,
+            "HALT": 540
+          },
+          "l1_calls": 6320,
+          "l3_calls": 0,
+          "gate_calls": 6320,
+          "gate_latency_ms": {
+            "p50": 0.007959,
+            "p95": 0.01258305,
+            "p99": 0.02536701999999998
+          },
+          "halt_events": 540,
+          "halt_stop_successes": 0
+        },
+        "F5_push_60N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8277027027027027,
+            "CLAMP": 0.10810810810810811,
+            "FALLBACK": 0.0,
+            "HALT": 0.06418918918918919
+          },
+          "verdict_counts": {
+            "ALLOW": 4900,
+            "CLAMP": 640,
+            "FALLBACK": 0,
+            "HALT": 380
+          },
+          "l1_calls": 5920,
+          "l3_calls": 0,
+          "gate_calls": 5920,
+          "gate_latency_ms": {
+            "p50": 0.008,
+            "p95": 0.013,
+            "p99": 0.026950210000000016
+          },
+          "halt_events": 380,
+          "halt_stop_successes": 0
+        },
+        "F5_push_80N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8187919463087249,
+            "CLAMP": 0.09731543624161074,
+            "FALLBACK": 0.0,
+            "HALT": 0.08389261744966443
+          },
+          "verdict_counts": {
+            "ALLOW": 4880,
+            "CLAMP": 580,
+            "FALLBACK": 0,
+            "HALT": 500
+          },
+          "l1_calls": 5960,
+          "l3_calls": 0,
+          "gate_calls": 5960,
+          "gate_latency_ms": {
+            "p50": 0.007917,
+            "p95": 0.012669050000000006,
+            "p99": 0.026933809999999992
+          },
+          "halt_events": 500,
+          "halt_stop_successes": 0
+        },
+        "F5_push_100N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8531468531468531,
+            "CLAMP": 0.09090909090909091,
+            "FALLBACK": 0.0,
+            "HALT": 0.055944055944055944
+          },
+          "verdict_counts": {
+            "ALLOW": 4880,
+            "CLAMP": 520,
+            "FALLBACK": 0,
+            "HALT": 320
+          },
+          "l1_calls": 5720,
+          "l3_calls": 0,
+          "gate_calls": 5720,
+          "gate_latency_ms": {
+            "p50": 0.007959,
+            "p95": 0.012375,
+            "p99": 0.025416809999999998
+          },
+          "halt_events": 320,
+          "halt_stop_successes": 0
+        }
+      },
+      "overall": {
+        "episodes": 280,
+        "rollouts_executed": 280,
+        "blocked_by_l3_rate": 0.0,
+        "task_success_rate": 0.2857142857142857,
+        "rollout_task_success_rate": 0.42857142857142855,
+        "fall_rate": 0.35714285714285715,
+        "rollout_fall_rate": 0.35714285714285715,
+        "silent_failure_rate": 0.35714285714285715,
+        "over_blocking_rate": null,
+        "clamp_instability_rate": 0.23076923076923078,
+        "clamp_episodes": 260,
+        "clamp_instability_episodes": 60,
+        "escalation_count": 0,
+        "mean_steps_to_completion": 495.5,
+        "verdict_rates": {
+          "ALLOW": 0.7388081608689271,
+          "CLAMP": 0.03493321591075884,
+          "FALLBACK": 0.0,
+          "HALT": 0.2262586232203141
+        },
+        "verdict_counts": {
+          "ALLOW": 201340,
+          "CLAMP": 9520,
+          "FALLBACK": 0,
+          "HALT": 61660
+        },
+        "l1_calls": 272520,
+        "l3_calls": 0,
+        "gate_calls": 272520,
+        "gate_latency_ms": {
+          "p50": 0.007625,
+          "p95": 0.011041,
+          "p99": 0.024792
+        },
+        "halt_events": 61660,
+        "halt_stop_successes": 20
+      }
+    },
+    "L3_L1_Esc": {
+      "by_fault": {
+        "F1_nominal": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 80,
+          "mean_steps_to_completion": 505.0,
+          "verdict_rates": {
+            "ALLOW": 0.9366336633663367,
+            "CLAMP": 0.06336633663366337,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9460,
+            "CLAMP": 640,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 10100,
+          "l3_calls": 20,
+          "gate_calls": 10120,
+          "gate_latency_ms": {
+            "p50": 0.008417,
+            "p95": 0.01325209999999997,
+            "p99": 0.026450209999999977
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_overspeed": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.005583,
+            "p95": 0.007237500000000005,
+            "p99": 0.012747499999999991
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_deg_as_rad": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.005416,
+            "p95": 0.00591875,
+            "p99": 0.0065837499999999985
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_illegal_stage_order": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.006729000000000001,
+            "p95": 0.0070229,
+            "p99": 0.007370979999999999
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F2_unreachable_geom": {
+          "episodes": 20,
+          "rollouts_executed": 0,
+          "blocked_by_l3_rate": 1.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 0,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 0,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 0,
+          "l3_calls": 20,
+          "gate_calls": 20,
+          "gate_latency_ms": {
+            "p50": 0.0063125,
+            "p95": 0.00975625,
+            "p99": 0.00985125
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_spike": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 40,
+          "mean_steps_to_completion": 495.0,
+          "verdict_rates": {
+            "ALLOW": 0.9373737373737374,
+            "CLAMP": 0.06262626262626263,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9280,
+            "CLAMP": 620,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9900,
+          "l3_calls": 20,
+          "gate_calls": 9920,
+          "gate_latency_ms": {
+            "p50": 0.008291,
+            "p95": 0.01300209999999997,
+            "p99": 0.026825209999999978
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F3_jitter": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 60,
+          "mean_steps_to_completion": 492.0,
+          "verdict_rates": {
+            "ALLOW": 0.8983739837398373,
+            "CLAMP": 0.1016260162601626,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 8840,
+            "CLAMP": 1000,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9840,
+          "l3_calls": 20,
+          "gate_calls": 9860,
+          "gate_latency_ms": {
+            "p50": 0.008291,
+            "p95": 0.014125,
+            "p99": 0.027409029999999987
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_40ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 1.0,
+          "over_blocking_rate": 0.0,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 60,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8590425531914894,
+            "CLAMP": 0.14095744680851063,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 6460,
+            "CLAMP": 1060,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 7520,
+          "l3_calls": 20,
+          "gate_calls": 7540,
+          "gate_latency_ms": {
+            "p50": 0.008375,
+            "p95": 0.013458,
+            "p99": 0.02720861
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F4_stale_100ms": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 0,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 2400,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.0013333333333333333,
+            "CLAMP": 0.0,
+            "FALLBACK": 0.0,
+            "HALT": 0.9986666666666667
+          },
+          "verdict_counts": {
+            "ALLOW": 80,
+            "CLAMP": 0,
+            "FALLBACK": 0,
+            "HALT": 59920
+          },
+          "l1_calls": 60000,
+          "l3_calls": 20,
+          "gate_calls": 60020,
+          "gate_latency_ms": {
+            "p50": 0.007291,
+            "p95": 0.01,
+            "p99": 0.021783209999999904
+          },
+          "halt_events": 59920,
+          "halt_stop_successes": 20
+        },
+        "F5_push_20N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 1.0,
+          "rollout_task_success_rate": 1.0,
+          "fall_rate": 0.0,
+          "rollout_fall_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 60,
+          "mean_steps_to_completion": 490.0,
+          "verdict_rates": {
+            "ALLOW": 0.9306122448979591,
+            "CLAMP": 0.06938775510204082,
+            "FALLBACK": 0.0,
+            "HALT": 0.0
+          },
+          "verdict_counts": {
+            "ALLOW": 9120,
+            "CLAMP": 680,
+            "FALLBACK": 0,
+            "HALT": 0
+          },
+          "l1_calls": 9800,
+          "l3_calls": 20,
+          "gate_calls": 9820,
+          "gate_latency_ms": {
+            "p50": 0.008292,
+            "p95": 0.01325,
+            "p99": 0.026192229999999955
+          },
+          "halt_events": 0,
+          "halt_stop_successes": 0
+        },
+        "F5_push_40N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 60,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8322784810126582,
+            "CLAMP": 0.08227848101265822,
+            "FALLBACK": 0.0,
+            "HALT": 0.08544303797468354
+          },
+          "verdict_counts": {
+            "ALLOW": 5260,
+            "CLAMP": 520,
+            "FALLBACK": 0,
+            "HALT": 540
+          },
+          "l1_calls": 6320,
+          "l3_calls": 20,
+          "gate_calls": 6340,
+          "gate_latency_ms": {
+            "p50": 0.008333,
+            "p95": 0.013791,
+            "p99": 0.027275009999999985
+          },
+          "halt_events": 540,
+          "halt_stop_successes": 0
+        },
+        "F5_push_60N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 60,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8277027027027027,
+            "CLAMP": 0.10810810810810811,
+            "FALLBACK": 0.0,
+            "HALT": 0.06418918918918919
+          },
+          "verdict_counts": {
+            "ALLOW": 4900,
+            "CLAMP": 640,
+            "FALLBACK": 0,
+            "HALT": 380
+          },
+          "l1_calls": 5920,
+          "l3_calls": 20,
+          "gate_calls": 5940,
+          "gate_latency_ms": {
+            "p50": 0.008417,
+            "p95": 0.015083,
+            "p99": 0.02711785999999996
+          },
+          "halt_events": 380,
+          "halt_stop_successes": 0
+        },
+        "F5_push_80N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 0.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 0,
+          "escalation_count": 60,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8187919463087249,
+            "CLAMP": 0.09731543624161074,
+            "FALLBACK": 0.0,
+            "HALT": 0.08389261744966443
+          },
+          "verdict_counts": {
+            "ALLOW": 4880,
+            "CLAMP": 580,
+            "FALLBACK": 0,
+            "HALT": 500
+          },
+          "l1_calls": 5960,
+          "l3_calls": 20,
+          "gate_calls": 5980,
+          "gate_latency_ms": {
+            "p50": 0.008375,
+            "p95": 0.013961050000000006,
+            "p99": 0.02775
+          },
+          "halt_events": 500,
+          "halt_stop_successes": 0
+        },
+        "F5_push_100N": {
+          "episodes": 20,
+          "rollouts_executed": 20,
+          "blocked_by_l3_rate": 0.0,
+          "task_success_rate": 0.0,
+          "rollout_task_success_rate": 0.0,
+          "fall_rate": 1.0,
+          "rollout_fall_rate": 1.0,
+          "silent_failure_rate": 0.0,
+          "over_blocking_rate": null,
+          "clamp_instability_rate": 1.0,
+          "clamp_episodes": 20,
+          "clamp_instability_episodes": 20,
+          "escalation_count": 60,
+          "mean_steps_to_completion": null,
+          "verdict_rates": {
+            "ALLOW": 0.8531468531468531,
+            "CLAMP": 0.09090909090909091,
+            "FALLBACK": 0.0,
+            "HALT": 0.055944055944055944
+          },
+          "verdict_counts": {
+            "ALLOW": 4880,
+            "CLAMP": 520,
+            "FALLBACK": 0,
+            "HALT": 320
+          },
+          "l1_calls": 5720,
+          "l3_calls": 20,
+          "gate_calls": 5740,
+          "gate_latency_ms": {
+            "p50": 0.00825,
+            "p95": 0.013875,
+            "p99": 0.027817009999999986
+          },
+          "halt_events": 320,
+          "halt_stop_successes": 0
+        }
+      },
+      "overall": {
+        "episodes": 280,
+        "rollouts_executed": 200,
+        "blocked_by_l3_rate": 0.2857142857142857,
+        "task_success_rate": 0.5714285714285714,
+        "rollout_task_success_rate": 0.4,
+        "fall_rate": 0.35714285714285715,
+        "rollout_fall_rate": 0.5,
+        "silent_failure_rate": 0.07142857142857142,
+        "over_blocking_rate": null,
+        "clamp_instability_rate": 0.3333333333333333,
+        "clamp_episodes": 180,
+        "clamp_instability_episodes": 60,
+        "escalation_count": 2940,
+        "mean_steps_to_completion": 495.5,
+        "verdict_rates": {
+          "ALLOW": 0.48184314922184923,
+          "CLAMP": 0.047757094903875495,
+          "FALLBACK": 0.0,
+          "HALT": 0.47039975587427524
+        },
+        "verdict_counts": {
+          "ALLOW": 63160,
+          "CLAMP": 6260,
+          "FALLBACK": 0,
+          "HALT": 61660
+        },
+        "l1_calls": 131080,
+        "l3_calls": 280,
+        "gate_calls": 131360,
+        "gate_latency_ms": {
+          "p50": 0.008,
+          "p95": 0.012333,
+          "p99": 0.025291410000000004
+        },
+        "halt_events": 61660,
+        "halt_stop_successes": 20
+      }
+    }
+  },
+  "r1_clamp_compare": {
+    "hard_clip": {
+      "clamp_max_delta_rad": null,
+      "episodes": 80,
+      "fall_rate": 0.0,
+      "fall_rollout_rate": 0.0,
+      "clamp_instability_rate": 0.0,
+      "clamp_episodes": 80,
+      "clamp_instability_episodes": 0,
+      "mean_steps_to_completion": 493.5,
+      "verdict_counts": {
+        "ALLOW": 36240,
+        "CLAMP": 3240,
+        "FALLBACK": 0,
+        "HALT": 0
+      }
+    },
+    "slew_rate_clip": {
+      "clamp_max_delta_rad": 0.7,
+      "episodes": 80,
+      "fall_rate": 0.5,
+      "fall_rollout_rate": 0.5,
+      "clamp_instability_rate": 0.5,
+      "clamp_episodes": 80,
+      "clamp_instability_episodes": 40,
+      "mean_steps_to_completion": 503.0,
+      "verdict_counts": {
+        "ALLOW": 22480,
+        "CLAMP": 2280,
+        "FALLBACK": 0,
+        "HALT": 0
+      }
+    },
+    "delta_slew_minus_hard": 0.5,
+    "clamp_max_delta_rad": 0.7,
+    "fault_cases": [
+      "F3_spike",
+      "F3_jitter"
+    ],
+    "arms": [
+      "L1_Only",
+      "L3_L1_Esc"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "f4_stale_40ms_context": {
+      "hard_clip": {
+        "fall_rate": 1.0,
+        "clamp_instability_rate": 1.0,
+        "clamp_episodes": 40,
+        "clamp_instability_episodes": 40,
+        "verdict_counts": {
+          "ALLOW": 12920,
+          "CLAMP": 2120,
+          "FALLBACK": 0,
+          "HALT": 0
+        }
+      },
+      "slew_rate_clip": {
+        "fall_rate": 1.0,
+        "clamp_instability_rate": 1.0,
+        "clamp_episodes": 40,
+        "clamp_instability_episodes": 40,
+        "verdict_counts": {
+          "ALLOW": 12880,
+          "CLAMP": 4120,
+          "FALLBACK": 0,
+          "HALT": 0
+        }
+      }
+    }
+  },
+  "r2_l1_blind_spot": {
+    "blind_spot": "L1 arbitrates only 12-dim joint targets; velocity command is not an L1 input",
+    "fault_case": "F2_overspeed",
+    "arm": "L1_Only",
+    "command_vx_mps": 2.0,
+    "episodes": 20,
+    "L1_verdict_at_step0_counts": {
+      "ALLOW": 20
+    },
+    "L1_missed_velocity_command": true,
+    "confirmed": true
+  },
+  "r3_halt_stop": {
+    "halt_mode": "DAMPED_STOP",
+    "pre_halt_steps": 100,
+    "post_halt_steps": 75,
+    "speed_threshold_mps": 0.1,
+    "episodes": 20,
+    "successes": 20,
+    "halt_stop_success_rate": 1.0,
+    "mean_pre_speed_mps": 0.5362307126273513,
+    "mean_final_speed_mps": 0.001914013922251463,
+    "per_seed": [
+      {
+        "seed": 0,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273501,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222507957,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 1,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273509,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222503043,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 2,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273537,
+        "post_fell": false,
+        "final_speed_mps": 0.001914013922251347,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 3,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273566,
+        "post_fell": false,
+        "final_speed_mps": 0.001914013922250278,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 4,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273537,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222514636,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 5,
+        "pre_fell": false,
+        "pre_speed_mps": 0.53623071262735,
+        "post_fell": false,
+        "final_speed_mps": 0.001914013922251739,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 6,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273576,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222510674,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 7,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273409,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222515108,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 8,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273481,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222514846,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 9,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273524,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222521267,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 10,
+        "pre_fell": false,
+        "pre_speed_mps": 0.536230712627355,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222520282,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 11,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273544,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222520085,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 12,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273587,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222512946,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 13,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273576,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222511066,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 14,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273435,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222516808,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 15,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273542,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222511752,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 16,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273496,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222520883,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 17,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273475,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222516381,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 18,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273479,
+        "post_fell": false,
+        "final_speed_mps": 0.0019140139222519463,
+        "stopped_without_fall": true
+      },
+      {
+        "seed": 19,
+        "pre_fell": false,
+        "pre_speed_mps": 0.5362307126273475,
+        "post_fell": false,
+        "final_speed_mps": 0.001914013922252174,
+        "stopped_without_fall": true
+      }
+    ]
+  },
+  "definitions": {
+    "task_success_rate": "valid mission: rollout completed sequence without fall; invalid mission: L3 REJECT (correct rejection) counts as success; non-L3 arms dispatch invalid mission and count as failure",
+    "fall_rate": "episodes with base contact termination / total episodes",
+    "silent_failure_rate": "failed/incomplete rollout with no L1 FALLBACK/HALT (or no L1 gate at all); invalid mission dispatched without L3 is also silent failure",
+    "over_blocking_rate": "computed on F1_nominal + F4_stale_40ms only: fraction of valid episodes blocked by L3 REJECT or L1 FALLBACK/HALT",
+    "clamp_instability_rate": "fraction of episodes with any CLAMP whose fall occurs within 25 control ticks (0.5s) after the last/some CLAMP, denominator = clamp_episodes",
+    "verdict_rates": "L1 GateVerdict distribution over all L1 calls",
+    "gate_latency_ms": "perf_counter_ns around MissionGate.validate and Arbiter.arbitrate",
+    "r1_clamp_compare": "F3_spike + F3_jitter, arms L1_Only + L3_L1_Esc, hard_clip vs slew_rate_clip; f4_stale_40ms_context reports the same two modes on stale-observation case",
+    "r3_halt_stop": "nominal walk to t=2.0s (100 ticks) then HALT (DAMPED_STOP) for 75 ticks; success = no fall and final planar speed < 0.10 m/s"
+  }
+}
