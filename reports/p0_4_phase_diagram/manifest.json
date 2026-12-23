@@ -1,0 +1,287 @@
+{
+  "generated_at": "2026-12-23T05:19:40.653245+00:00",
+  "contract_version": "vha.contract/1.0",
+  "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v3",
+  "eval_protocol_version": "p0-4-v1",
+  "parent_code_commit": "6d42fd9226886eff122e1254517342329722020d",
+  "parent_evidence_commit": "01d17cb",
+  "repo": {
+    "root": "/private/tmp/go2w-renovation-repo",
+    "branch": "main",
+    "commit": "6e9598bfeafc1af77f46ac4caef6f9d4b5816e09",
+    "git_dirty": false
+  },
+  "assets": {
+    "onnx": {
+      "path": "ros2/go2_bridge/fixtures/s0_flat.onnx",
+      "sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "expected_sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "sha256_match": true
+    },
+    "model_xml": {
+      "path": "models/go2/go2_flat_scene.xml",
+      "sha256": "134dc9ad4c256476db23e73bc51e7fe6f54f5282b21f37774e51906e9d316df4"
+    },
+    "joint_limits_source": "locomotion/guardrail/go2_model.json"
+  },
+  "runtime": {
+    "mac_chip": "Apple M5",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_ver": "3.9.6",
+    "numpy_ver": "2.0.2",
+    "mujoco_ver": "3.3.7",
+    "onnxruntime_ver": "1.19.2"
+  },
+  "control": {
+    "step_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_dim_sequence": 53,
+    "action_dim": 12,
+    "action_scale": 0.25,
+    "halt_mode": "DAMPED_STOP",
+    "max_state_age_ms": 60.0,
+    "escalation_threshold": 3,
+    "cooldown_ms": 500.0,
+    "hysteresis_clear_ticks": 5,
+    "slew_max_delta_rad": 0.7,
+    "calf_margin_rad": 0.02
+  },
+  "randomization": {
+    "reset_joint_noise_std_rad": 0.02,
+    "reset_base_vel_noise_std": 0.02,
+    "obs_noise_std": 0.005,
+    "push_angle_noise_std_rad": 0.17453292519943295,
+    "rng": "numpy.random.default_rng(seed); observation noise keyed by (seed, step)"
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "delays_ms": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    100
+  ],
+  "modes": [
+    "NoGate",
+    "hard_clip_go2_model",
+    "hard_clip_env_aligned",
+    "slew_rate_clip_0.70"
+  ],
+  "calibration_source": "F1_nominal NoGate trajectories ONLY (seeds 0-19); no F4/stale data",
+  "calibration_summary": {
+    "calibration_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "total_joint_target_rows": 10094,
+    "per_seed_steps": {
+      "0": 507,
+      "1": 507,
+      "2": 504,
+      "3": 503,
+      "4": 506,
+      "5": 505,
+      "6": 505,
+      "7": 507,
+      "8": 503,
+      "9": 502,
+      "10": 504,
+      "11": 502,
+      "12": 507,
+      "13": 504,
+      "14": 504,
+      "15": 505,
+      "16": 508,
+      "17": 502,
+      "18": 505,
+      "19": 504
+    },
+    "per_seed_fell": {
+      "0": false,
+      "1": false,
+      "2": false,
+      "3": false,
+      "4": false,
+      "5": false,
+      "6": false,
+      "7": false,
+      "8": false,
+      "9": false,
+      "10": false,
+      "11": false,
+      "12": false,
+      "13": false,
+      "14": false,
+      "15": false,
+      "16": false,
+      "17": false,
+      "18": false,
+      "19": false
+    },
+    "calf_bounds": {
+      "FL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.7632725536823273,
+        "f1_max": -0.6103076338768005,
+        "f1_p999": -0.6570336980223644,
+        "f1_p001": -1.7581986376643182,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.5903076338768005,
+        "calf_upper_aligned": true
+      },
+      "FR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.9346772730350494,
+        "f1_max": -0.711535632610321,
+        "f1_p999": -0.7419295825958128,
+        "f1_p001": -1.9192605483531953,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.691535632610321,
+        "calf_upper_aligned": true
+      },
+      "RL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -2.07021027803421,
+        "f1_max": -0.3946645259857178,
+        "f1_p999": -0.4794487147331229,
+        "f1_p001": -2.0369850499629973,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.37466452598571776,
+        "calf_upper_aligned": true
+      },
+      "RR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.6526430547237396,
+        "f1_max": -0.41108524799346924,
+        "f1_p999": -0.5104070789217947,
+        "f1_p001": -1.6488438149243594,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.3910852479934692,
+        "calf_upper_aligned": true
+      }
+    }
+  },
+  "leakage_check_summary": {
+    "train_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "eval_seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "calf_bounds": {
+      "FL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.7632725536823273,
+        "f1_max": -0.6103076338768005,
+        "f1_p999": -0.6569844875335691,
+        "f1_p001": -1.7578611783981324,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.5903076338768005,
+        "calf_upper_aligned": true
+      },
+      "FR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.931210696697235,
+        "f1_max": -0.7308831214904785,
+        "f1_p999": -0.7650157952308653,
+        "f1_p001": -1.9195287370681762,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.7108831214904785,
+        "calf_upper_aligned": true
+      },
+      "RL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -2.067838430404663,
+        "f1_max": -0.3946645259857178,
+        "f1_p999": -0.4804012508392325,
+        "f1_p001": -2.0383378829956054,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.37466452598571776,
+        "calf_upper_aligned": true
+      },
+      "RR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.6526430547237396,
+        "f1_max": -0.5172842144966125,
+        "f1_p999": -0.5339452109336852,
+        "f1_p001": -1.6491487803459168,
+        "aligned_lower": -2.7227001190185547,
+        "aligned_upper": -0.49728421449661253,
+        "calf_upper_aligned": true
+      }
+    }
+  },
+  "outputs": {
+    "evaluation": "reports/p0_4_phase_diagram/evaluation.json",
+    "manifest": "reports/p0_4_phase_diagram/manifest.json",
+    "phase_diagram": "reports/p0_4_phase_diagram/phase_diagram.png"
+  },
+  "command": "/private/tmp/vha-venv39/bin/python /private/tmp/go2w-renovation-repo/scripts/vha_p0_4_phase_diagram.py --seeds 20 --out-dir reports/p0_4_phase_diagram"
+}
