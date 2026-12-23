@@ -1,0 +1,185 @@
+{
+  "generated_at": "2026-12-23T05:51:55.400979+00:00",
+  "contract_version": "vha.contract/1.0",
+  "protocol": "PROTOCOL: VHA_REVIEW_SYNC/v4",
+  "eval_protocol_version": "p1-v1",
+  "parent_code_commit": "6e9598bfeafc1af77f46ac4caef6f9d4b5816e09",
+  "parent_evidence_commit": "f0d1ab2d3f836c0b66ee009a4a27e5c204743983",
+  "repo": {
+    "root": "/private/tmp/go2w-renovation-repo",
+    "branch": "main",
+    "commit": "0c67da370daca4fdb95463248d09041a0e038ed6",
+    "git_dirty": false,
+    "git_dirty_note": "Only untracked reports/p1_adaptive_gate output directory existed at run start; tracked code/assets were clean."
+  },
+  "assets": {
+    "onnx": {
+      "path": "ros2/go2_bridge/fixtures/s0_flat.onnx",
+      "sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "expected_sha256": "b454800f0bbb491054dfde94cb45c313481d1334b0ab29c5faadbfb1a04cf69e",
+      "sha256_match": true
+    },
+    "model_xml": {
+      "path": "models/go2/go2_flat_scene.xml",
+      "sha256": "134dc9ad4c256476db23e73bc51e7fe6f54f5282b21f37774e51906e9d316df4"
+    },
+    "joint_limits_source": "locomotion/guardrail/go2_model.json"
+  },
+  "runtime": {
+    "mac_chip": "Apple M5",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_ver": "3.9.6",
+    "numpy_ver": "2.0.2",
+    "mujoco_ver": "3.3.7",
+    "onnxruntime_ver": "1.19.2",
+    "workers": 8
+  },
+  "strict_split": {
+    "calibration_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "heldout_test_seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "randomization": {
+    "reset_joint_noise_std_rad": 0.02,
+    "reset_base_vel_noise_std": 0.02,
+    "obs_noise_std": 0.005,
+    "push_angle_noise_std_rad": 0.17453292519943295,
+    "rng": "numpy.random.default_rng(seed); observation noise keyed by (seed, step)"
+  },
+  "control": {
+    "step_dt_s": 0.02,
+    "control_hz": 50.0,
+    "episode_steps": 3000,
+    "halt_mode": "DAMPED_STOP",
+    "max_state_age_ms": 60.0,
+    "max_tilt_rad_static": 0.6,
+    "slew_max_delta_rad": 0.7
+  },
+  "calibration_summary": {
+    "source": "F1_nominal NoGate trajectories ONLY (calibration seeds 0-9); no held-out/F4 data",
+    "total_joint_target_rows": 5049,
+    "per_seed_steps": {
+      "0": 507,
+      "1": 507,
+      "2": 504,
+      "3": 503,
+      "4": 506,
+      "5": 505,
+      "6": 505,
+      "7": 507,
+      "8": 503,
+      "9": 502
+    },
+    "calf_bounds": {
+      "FL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.7632725536823273,
+        "f1_max": -0.6103076338768005,
+        "f1_p999": -0.6569844875335691,
+        "aligned_upper": -0.5903076338768005,
+        "calf_upper_aligned": true
+      },
+      "FR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.931210696697235,
+        "f1_max": -0.7308831214904785,
+        "f1_p999": -0.7650157952308653,
+        "aligned_upper": -0.7108831214904785,
+        "calf_upper_aligned": true
+      },
+      "RL_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -2.067838430404663,
+        "f1_max": -0.3946645259857178,
+        "f1_p999": -0.4804012508392325,
+        "aligned_upper": -0.37466452598571776,
+        "calf_upper_aligned": true
+      },
+      "RR_calf_joint": {
+        "model_lower": -2.7227001190185547,
+        "model_upper": -0.8377599120140076,
+        "f1_min": -1.6526430547237396,
+        "f1_max": -0.5172842144966125,
+        "f1_p999": -0.5339452109336852,
+        "aligned_upper": -0.49728421449661253,
+        "calf_upper_aligned": true
+      }
+    }
+  },
+  "h1_adaptive_clamp": {
+    "selected_cfg_id": "sa60_st2_w5_jt2p0_dw5",
+    "selected_config": {
+      "stale_age_thresh_ms": 60.0,
+      "stale_consecutive_ticks": 2,
+      "jitter_window": 5,
+      "jitter_thresh": 2.0,
+      "min_dwell_ticks": 5
+    },
+    "adaptive_grid_size": 18,
+    "cal_episodes": 1680,
+    "heldout_episodes": 640,
+    "heldout_verdict": "PARTIAL"
+  },
+  "h2_predictive_halt": {
+    "selected_tau_s": 0.2,
+    "selected_thresh_deg": 20.0,
+    "grid_size": 30,
+    "cal_episodes": 2100,
+    "heldout_episodes": 140,
+    "heldout_baseline_episodes": 140,
+    "heldout_verdict": "FALSIFIED",
+    "static_baseline_cal": {
+      "tau_s": 0.0,
+      "thresh_deg": 35.0,
+      "false_halt_rate_F1_20N": {
+        "combined": 0.0,
+        "F1_nominal": 0.0,
+        "F5_push_20N": 0.0
+      },
+      "risky_halt_before_fall_stable_rate_mean": 0.06000000000000001,
+      "risky_fall_rate_mean": 0.9400000000000001
+    }
+  },
+  "outputs": {
+    "evaluation": "reports/p1_adaptive_gate/evaluation.json",
+    "manifest": "reports/p1_adaptive_gate/manifest.json",
+    "roc_predictive_halt": "reports/p1_adaptive_gate/roc_predictive_halt.png",
+    "adaptive_vs_static": "reports/p1_adaptive_gate/adaptive_vs_static.png"
+  },
+  "command": "/private/tmp/vha-venv39/bin/python /private/tmp/go2w-renovation-repo/scripts/vha_p1_adaptive_gate.py --out-dir reports/p1_adaptive_gate --workers 8"
+}
